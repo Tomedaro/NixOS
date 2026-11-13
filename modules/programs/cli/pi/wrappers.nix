@@ -32,21 +32,36 @@
   analystWorkerOrchestratorSrc = pkgs.fetchFromGitHub {
     owner = "UnicornGlade";
     repo = "pi-analyst-worker-orchestrator";
-    rev = "0229ddc80b965e4ca11377a9730e46d0bd7701ac";
-    hash = "sha256-3V478/NqPlfZcepz+9sMPp2mFOKznJX58h9Q+02Bst4=";
+    rev = "6a8194354fd82eb8d3a5393500782038981ebff2";
+    hash = "sha256-YOYmqsHkZQ5Oqt0hmMJrKF+Ch4vgrRX+Ns1awbLpAI8=";
   };
   analystWorkerOrchestrator = pkgs.runCommand "pi-analyst-worker-orchestrator-patched" {} ''
         cp -R ${analystWorkerOrchestratorSrc} $out
         chmod -R u+w $out
         substituteInPlace $out/src/index.ts \
-          --replace-fail 'const MAX_AUTONOMOUS_WORKER_STEPS = 25;' 'const MAX_AUTONOMOUS_WORKER_STEPS = Number(process.env.PI_ANALYST_WORKER_MAX_AUTONOMOUS_WORKER_STEPS ?? "25");' \
-          --replace-fail '(run.workerStepsSinceOperator ?? 0) >= MAX_AUTONOMOUS_WORKER_STEPS' '(run.workerStepsSinceOperator ?? 0) >= (run.config.maxWorkerStepsBeforeOperator ?? MAX_AUTONOMOUS_WORKER_STEPS)'
+          --replace-fail 'const DEFAULT_MAX_AUTONOMOUS_HOURS = 24;' 'const DEFAULT_MAX_AUTONOMOUS_HOURS = 24; const MAX_AUTONOMOUS_WORKER_STEPS = Number(process.env.PI_ANALYST_WORKER_MAX_AUTONOMOUS_WORKER_STEPS ?? "25");'
         AW_INDEX="$out/src/index.ts" ${pkgs.python3}/bin/python - <<'PY'
     import os
     from pathlib import Path
     path = Path(os.environ['AW_INDEX'])
     text = path.read_text()
     d = chr(36)
+    checkpoint = '} else if (shouldStopForAutonomousRuntime(run)) {'
+    step_checkpoint = "\n".join([
+        '} else if ((run.workerStepsSinceOperator ?? 0) >= (run.config.maxWorkerStepsBeforeOperator ?? MAX_AUTONOMOUS_WORKER_STEPS)) {',
+        '    stateAfter = "BLOCKED_NEEDS_OPERATOR";',
+        '    nextPhase = "WORKER_RUN";',
+        '    nextRole = "WORKER";',
+        '    autoNextPhase = null;',
+        '    run.nextAction = "Safety stop: many worker stages ran without operator input. Inspect progress, then run /analyst-worker to continue.";',
+        '    run.operatorExpected = "Yes: inspect progress and explicitly continue if desired.";',
+        '    reason = "safety stop after many autonomous worker stages";',
+        '    expected = "Inspect state/reports, then run /analyst-worker to continue or steer.";',
+        '} else if (shouldStopForAutonomousRuntime(run)) {',
+    ])
+    if checkpoint not in text:
+        raise SystemExit('autonomous runtime checkpoint pattern not found')
+    text = text.replace(checkpoint, step_checkpoint)
     old = f'const artifactDirInput = `./tmp/aw_{d}{{pathTimestamp()}}_{d}{{slugify(taskTitle)}}`;'
     new = f'const artifactRoot = process.env.PI_ANALYST_WORKER_ARTIFACT_ROOT ?? "./tmp";\n\t\tconst artifactDirInput = join(artifactRoot, `aw_{d}{{pathTimestamp()}}_{d}{{slugify(taskTitle)}}`);'
     if old not in text:

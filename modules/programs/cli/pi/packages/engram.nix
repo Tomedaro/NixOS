@@ -4,15 +4,16 @@
 }:
 pkgs.buildGoModule rec {
   pname = "engram";
-  version = "1.16.1";
+  version = "3.7.0";
   src = pkgs.fetchFromGitHub {
     owner = "Gentleman-Programming";
     repo = "engram";
     rev = "v${version}";
-    hash = "sha256-q5X6W/6qkD0zisM1yo6MpU3PgbotRhygLsi/pc2ZeuE=";
+    hash = "sha256-RuNg8m+zspKQy5m10ay+Y7dWKCJrDPOGAD0TRPGFSm0=";
   };
-  vendorHash = "sha256-O+pC4x4DKNUWr7Sx9iZOjK6a64wrQA4/lnjvkNLBX64=";
+  vendorHash = "sha256-hkwwuqar4ngDUWM2XctkiVm8TpfQWnUws/sDxDyvQxU=";
   subPackages = ["cmd/engram"];
+  ldflags = ["-s" "-w" "-X main.version=${version}"];
   doCheck = false;
   meta = with lib; {
     description = "Persistent memory system for AI coding agents";

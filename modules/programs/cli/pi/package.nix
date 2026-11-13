@@ -2,15 +2,17 @@
   pkgs,
   mkMcpNixos,
   paths,
+  piPackage,
 }: let
   nodejs = pkgs.nodejs_24;
-
-  piPackage = pkgs.pi-coding-agent;
+  # Updated extensions include native Node addons built by node-gyp.
+  npmBuildInputs = [pkgs.gnumake pkgs.gcc pkgs.python3];
 
   piNpm = pkgs.writeShellScriptBin "pi-npm" ''
     set -euo pipefail
     mkdir -p "${paths.piNpmDir}"
     export NPM_CONFIG_PREFIX="${paths.piNpmDir}"
+    export PATH="${pkgs.lib.makeBinPath ([nodejs] ++ npmBuildInputs)}:$PATH"
     exec ${nodejs}/bin/npm "$@"
   '';
 
@@ -35,6 +37,7 @@
       pkgs.util-linux
       engramPackage
     ]
+    ++ npmBuildInputs
     ++ pkgs.lib.optional (pkgs ? bubblewrap) pkgs.bubblewrap
   );
 

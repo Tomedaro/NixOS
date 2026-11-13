@@ -94,9 +94,10 @@ Apply configuration changes:
 
 - **Keyboard shortcut:** `Super + U`
 - **rebuild script:** `rebuild`
-- **nixos-rebuild:** `sudo nixos-rebuild switch --flake ~/NixOS#<HOST>`
-- **nh (current host; `NH_FLAKE` is configured):** `nh os switch`
-- **nh (explicit host):** `nh os switch -H <HOST>`
+- **Safe next-boot staging:** `bash scripts/singularity-rebuild.sh --boot`
+- **Prebuilt candidate:** `bash scripts/singularity-rebuild.sh --stage-existing /nix/store/<exact-system-closure>`
+- **Do not** use `nixos-rebuild switch` or `nh os switch` for routine
+  changes to the live Hyprland session.
 
 For this machine, use `Singularity`. When additional real hosts are registered, use their canonical configuration names.
 

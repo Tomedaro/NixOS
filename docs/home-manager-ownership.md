@@ -12,7 +12,7 @@ Active `home-manager.sharedModules` transport has been eliminated.
   Manager installation compatibility baseline (`home.stateVersion = "26.05"`).
 - `users/daniil/default.nix` is the reusable Home Manager entrypoint for Daniil.
   Its constructor accepts the user-facing choice catalog and selections plus
-  the explicit Pi, editor, desktop, Spicetify, Thunderbird, and pinned personal
+  the explicit editor, desktop, Spicetify, Thunderbird, and pinned personal
   package dependencies, then returns a `homeManager`-class module. It deliberately
   does not set
   `home.stateVersion`, username, UID, or home directory.
@@ -154,12 +154,11 @@ selection and flake-input boundaries, while browser profiles remain mutable and
 undeclared; device/administrator utilities are not presumed to be personal
 applications.
 
-Pi is a reusable `homeManager`-class module selected directly by the user root.
-Its package, wrappers, scripts, session path, and home-derived runtime paths are
-unchanged. The module receives only the `mcp-nixos` package constructor used to
-build its pinned MCP server; it no longer receives the complete flake input set.
-The dormant `piNix` package override was removed because this flake has no such
-input and the active package remains Home Manager's `pkgs.pi-coding-agent`.
+Pi's `homeManager`-class source module remains available but is deliberately
+excluded from the active user root.
+The host no longer injects Pi's package or MCP constructor, and the system
+build does not install its wrappers or generate its configuration. Existing
+mutable Pi configuration and memory data are left untouched for separate work.
 
 `lean-ctx` intentionally remains host-installed for now. Pi's copied mutable
 runtime configuration still names `/run/current-system/sw/bin/lean-ctx`; moving

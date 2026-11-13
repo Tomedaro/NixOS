@@ -38,6 +38,8 @@ in {
           "memory"
           "backlight"
           "pulseaudio"
+          "pulseaudio#microphone"
+          "privacy"
           "network"
           "bluetooth"
           "tray"
@@ -148,23 +150,31 @@ in {
           on-click = "${keyboardswitch}/bin/keyboardswitch";
         };
         "hyprland/workspaces" = {
+          # Hyprland owns persistence. Waybar renders only real compositor workspaces.
+          # Avoid a second synthetic persistent-workspace source entirely.
           all-outputs = true;
           active-only = false;
-          on-click = "activate";
-          persistent-workspaces = {
-            "*" = [
-              1
-              2
-              3
-              4
-              5
-              6
-              7
-              8
-              9
-              10
-            ];
+          sort-by = "number";
+          show-special = true;
+          special-visible-only = true;
+          tooltip = false;
+          format = "{icon}";
+          format-icons = {
+            "1" = "1";
+            "2" = "2";
+            "3" = "3";
+            "4" = "4";
+            "5" = "5";
+            "6" = "6";
+            "7" = "7";
+            "8" = "8";
+            "9" = "9";
+            "10" = "10";
+            special = "󰊠";
+            default = "•";
           };
+          on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+          on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
         };
 
         "hyprland/window" = {
@@ -291,7 +301,9 @@ in {
         "pulseaudio" = {
           format = "{icon} {volume}";
           format-muted = " ";
+          max-volume = 100;
           on-click = "${pkgs.pavucontrol}/bin/pavucontrol -t 3";
+          on-click-middle = "${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
           tooltip-format = "{icon} {desc} // {volume}%";
           scroll-step = 4;
           format-icons = {
@@ -313,9 +325,39 @@ in {
           format = "{format_source}";
           format-source = " {volume}%";
           format-source-muted = "";
-          on-click = "${pkgs.pavucontrol}/bin/pavucontrol -t 4";
-          tooltip-format = "{format_source} {source_desc} // {source_volume}%";
-          scroll-step = 5;
+          max-volume = 100;
+          on-click = "${pkgs.wireplumber}/bin/wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
+          on-click-right = "${pkgs.pavucontrol}/bin/pavucontrol -t 4";
+          on-scroll-up = "${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%+ --limit 1.0";
+          on-scroll-down = "${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%- --limit 1.0";
+          tooltip-format = "Mic: {source_desc} // {source_volume}%\nLeft: mute • Right: mixer • Scroll: software level";
+        };
+
+        # Appears only while an application is using the microphone or sharing
+        # the screen, giving an always-visible privacy signal with zero clutter
+        # when nothing is capturing.
+        "privacy" = {
+          icon-spacing = 5;
+          icon-size = 14;
+          transition-duration = 150;
+          modules = [
+            {
+              type = "screenshare";
+              tooltip = true;
+            }
+            {
+              type = "audio-in";
+              tooltip = true;
+            }
+          ];
+          # The bar's visualizer listens to the output monitor; it must not
+          # masquerade as a real microphone capture indicator.
+          ignore = [
+            {
+              type = "audio-in";
+              name = "cava";
+            }
+          ];
         };
 
         "tray" = {
@@ -351,7 +393,7 @@ in {
 
         "custom/power" = {
           format = "{}";
-          on-click = "wlogout -b 4";
+          on-click = "instrument-power-menu";
           interval = 86400; # once every day
           tooltip = true;
         };
@@ -579,44 +621,57 @@ in {
         color: @flamingo;
       }
 
+      /* Workspaces are deliberately quiet when empty, readable when occupied,
+         and become a solid pill only for the focused workspace. */
+      #workspaces {
+        padding-left: 3px;
+        padding-right: 3px;
+      }
+
       #workspaces button {
+        min-width: 19px;
+        margin: 3px 1px;
+        padding: 0 5px;
+        border: none;
+        border-radius: 8px;
         box-shadow: none;
         text-shadow: none;
-        padding: 0px;
-        border-radius: 10px;
-        padding-left: 5px;
-        padding-right: 5px;
-        animation: gradient_f 20s ease-in infinite;
-        transition: all 0.5s cubic-bezier(.55,-0.68,.48,1.682);
+        background: transparent;
+        color: @surface2;
+        transition: background-color 120ms ease, color 120ms ease, padding 120ms ease;
+      }
+
+      #workspaces button:not(.empty) {
+        color: @subtext1;
+      }
+
+      /* A workspace visible on the other monitor is distinct from the focused one. */
+      #workspaces button.visible:not(.active) {
+        color: @sapphire;
+        background: @surface0;
       }
 
       #workspaces button:hover {
-        border-radius: 11px;
-        color: @overlay0;
-        background-color: @surface0;
-        padding-left: 3px;
-        padding-right: 3px;
-        animation: gradient_f 20s ease-in infinite;
-        transition: all 0.3s cubic-bezier(.55,-0.68,.48,1.682);
-      }
-
-      #workspaces button.persistent {
-        color: @surface1;
-        border-radius: 11px;
+        color: @text;
+        background: @surface1;
       }
 
       #workspaces button.active {
-        color: @peach;
-        border-radius: 11px;
-        padding-left: 9px;
-        padding-right: 9px;
-        animation: gradient_f 20s ease-in infinite;
-        transition: all 0.3s cubic-bezier(.55,-0.68,.48,1.682);
+        min-width: 23px;
+        padding-left: 8px;
+        padding-right: 8px;
+        color: @base;
+        background: @peach;
+        font-weight: bold;
+      }
+
+      #workspaces button.special:not(.active) {
+        color: @mauve;
       }
 
       #workspaces button.urgent {
-        color: @red;
-        border-radius: 0px;
+        color: @base;
+        background: @red;
       }
 
       #taskbar button.active {
@@ -677,6 +732,19 @@ in {
         color: @pink;
       }
       #pulseaudio.muted {
+        color: @red;
+      }
+      #pulseaudio.microphone {
+        color: @teal;
+      }
+      #pulseaudio.microphone.source-muted {
+        color: @overlay0;
+      }
+
+      #privacy-item.screenshare {
+        color: @yellow;
+      }
+      #privacy-item.audio-in {
         color: @red;
       }
 

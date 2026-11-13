@@ -124,7 +124,6 @@ in {
         bzmenuPackage = inputs.bzmenu.packages.${pkgs.stdenv.hostPlatform.system}.default;
         inherit choices;
         devShellsPath = "${self}/dev-shells";
-        mkMcpNixos = inputs.mcp-nixos.lib.mkMcpNixos;
         nixpkgsSource = inputs.nixpkgs;
         nixvimPackages = inputs.nixvim.packages;
         nvchadModule = inputs.nvchad4nix.homeManagerModules.default;

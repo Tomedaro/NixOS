@@ -67,13 +67,18 @@ nix eval --json "$REPO_ROOT#nixosConfigurations" --apply 'builtins.attrNames' ||
 echo
 HOST="${NIXOS_HOST:-$(hostname)}"
 echo "===== rebuild $HOST ====="
-sudo nixos-rebuild switch --flake "$REPO_ROOT#$HOST"
+# Never live-switch the Hyprland/graphics stack from an AI helper.
+# This uses the same validation, next-boot confirmation and GC safeguards
+# as the human-facing rebuild command.
+if [[ "$HOST" != Singularity ]]; then
+  echo "Unexpected host '$HOST'; only Singularity is supported here." >&2
+  exit 1
+fi
+bash "$REPO_ROOT/scripts/singularity-rebuild.sh" --boot
 
 echo
-echo "===== restart user AI services touched by recent workflow ====="
-if systemctl --user list-unit-files phone-bridge.service >/dev/null 2>&1; then
-  systemctl --user restart phone-bridge.service
-fi
+echo "===== next-boot staging only; no AI services restarted ====="
+echo "After reboot, inspect/restart phone-bridge.service if needed."
 
 echo
 echo "===== phone bridge status ====="

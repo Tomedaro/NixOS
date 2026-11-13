@@ -47,7 +47,7 @@
     };
     gamescope = {
       enable = true;
-      capSysNice = true;
+      capSysNice = false;
       package = pkgs.gamescope;
       args = [
         "--rt"

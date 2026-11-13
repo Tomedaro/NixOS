@@ -15,11 +15,13 @@ network identifiers, or machine-specific tuning.
 From the repository:
 
 ```bash
-sudo nixos-rebuild switch --flake .#Singularity
+bash scripts/singularity-rebuild.sh --boot
 ```
 
-The repository's `rebuild` helper remains the preferred guarded local workflow
-when it is installed.
+This stages the system for **next boot**, never live-switches the desktop.
+The installed `rebuild` helper is equivalent only after booting a generation
+containing current repository scripts. Unverified changes should be tested
+using `bash scripts/singularity-rebuild.sh`, not an older installed helper.
 
 ## Adding different hardware
 

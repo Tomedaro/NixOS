@@ -136,6 +136,14 @@ in {
   "permissions.default.geo" = 2;
   "permissions.default.camera" = 2;
   "permissions.default.microphone" = 0;
+
+  # Keep the microphone's natural dynamics in WebRTC. Zen/Firefox enables
+  # adaptive digital AGC (and forces AGC2) by default, which can make clean
+  # PipeWire input sound aggressively boosted/compressed in browser recordings.
+  # Keep echo cancellation and noise suppression enabled for calls.
+  "media.getusermedia.audio.processing.agc.enabled" = false;
+  "media.getusermedia.audio.processing.agc2.forced" = false;
+
   "permissions.default.desktop-notification" = 2;
   "permissions.default.xr" = 2; # Virtual Reality
 

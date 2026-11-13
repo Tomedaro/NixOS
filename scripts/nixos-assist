@@ -403,11 +403,15 @@ bundle_run() {
   (
     set -Eeuo pipefail
     cd "$root"
+    lock_path=$(git rev-parse --git-path singularity-maintenance.lock)
+    exec 9>"$lock_path"
+    flock -n 9 || die 'another Singularity maintenance operation is running'
 
     local schema name expected_head expected_branch host patch_rel patch network_preflight full_variants
     local preflight_hook='' pre_activate_hook='' runtime_hook='' previous_system='' base_head='' base_branch=''
     local base_git='' pretest_resolv='' tmpdir_run='' target_system='' default_if='' current_system=''
     local patch_applied=0 rollback_armed=0 succeeded=0 sudo_keepalive_pid=''
+    local rollback_fingerprint='' lock_path='' current_fingerprint=''
     local -a pretest_dns=() new_paths=()
 
     cleanup_bundle_run() {
@@ -446,10 +450,22 @@ bundle_run() {
         fi
 
         if (( patch_applied == 1 )); then
-          echo "Restoring repository to $base_head"
-          "$base_git" -C "$root" reset --hard "$base_head" || true
-          if ((${#new_paths[@]})); then
-            rm -rf -- "${new_paths[@]}" || true
+          # Do not wipe edits introduced by an uncooperative editor/agent
+          # during a long-running bundle test.
+          current_fingerprint=$(
+            { "$base_git" -C "$root" diff --binary HEAD;
+              "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all; } |
+              sha256sum | cut -d' ' -f1
+          )
+          if [[ -n "$rollback_fingerprint" && "$current_fingerprint" == "$rollback_fingerprint" ]]; then
+            echo "Restoring exactly the bundle-applied repository at $base_head"
+            "$base_git" -C "$root" reset --hard "$base_head" || true
+            if ((${#new_paths[@]})); then
+              rm -rf -- "${new_paths[@]}" || true
+            fi
+          else
+            echo 'CRITICAL: repository changed during bundle execution; refusing destructive git reset.' >&2
+            echo 'Review Git status and reverse only the bundle patch manually.' >&2
           fi
         fi
         echo 'Validation failed; no boot-persistent switch or commit was made.'
@@ -543,6 +559,11 @@ bundle_run() {
       run "$base_git" -C "$root" add -N -- "${new_paths[@]}"
     fi
 
+    rollback_fingerprint=$(
+      { "$base_git" -C "$root" diff --binary HEAD;
+        "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all; } |
+        sha256sum | cut -d' ' -f1
+    )
     run "$base_git" -C "$root" diff --check
 
     section 'Nix evaluation / checks'

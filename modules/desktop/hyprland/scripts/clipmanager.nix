@@ -21,7 +21,7 @@ pkgs.writeShellScriptBin "clipmanager" ''
       ${pkgs.rofi}/bin/rofi -dmenu \
         -kb-custom-1 "Control-Delete" \
         -kb-custom-2 "Alt-Delete" \
-        -theme "$HOME/.config/rofi/launchers/type-1/style-6.rasi" \
+        -theme "''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/instrument.rasi" \
         < <(${pkgs.cliphist}/bin/cliphist list | ${pkgs.gawk}/bin/gawk -v tmp_dir="$tmp_dir" "$gawk_prog")
     )
 

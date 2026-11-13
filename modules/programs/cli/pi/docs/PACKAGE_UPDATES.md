@@ -53,9 +53,10 @@ When updating any Pi extension or package pin:
    - Source/runtime drift after activation (via `pi-admin drift`)
 
 5. **Activate and confirm.**
-   - `sudo nixos-rebuild switch --flake .#Singularity`
-   - Re-run all validation checks
-   - Confirm `pi-admin drift` is clean
+   - `bash scripts/singularity-rebuild.sh --full --boot`
+   - Reboot into the staged generation and verify graphics/networking
+   - Re-run validation and confirm `pi-admin drift` is clean
+   - Mark the verified running generation good: `rebuild --mark-good`
 
 > For future lockfile/offline work: this belongs to P6C6 or later, not the normal package update flow.
 

@@ -1,114 +1,85 @@
-{pkgs, ...}: let
-  flakePath = "$HOME/ZyNixOS/flake.nix";
-in
-  pkgs.writeShellScriptBin "keybinds-yad" ''
-    if ${pkgs.procps}/bin/pidof rofi >/dev/null; then
-      ${pkgs.procps}/bin/pkill rofi
-    fi
+{
+  pkgs,
+  lib,
+  browser,
+  terminal,
+  fileManager,
+}:
+pkgs.writeShellScriptBin "keybinds-yad" ''
+  # Curated help for lua/binds.lua; commands remain defined only in the bindings.
+  # Use the selected Nix values, never parse a second mutable checkout.
+  browser=${lib.escapeShellArg browser}
+  terminal=${lib.escapeShellArg terminal}
+  file_manager=${lib.escapeShellArg fileManager}
 
-    if ${pkgs.procps}/bin/pidof yad >/dev/null; then
-      ${pkgs.procps}/bin/pkill yad
-    fi
-
-    get_nix_value() {
-      ${pkgs.gawk}/bin/awk '
-      /settings = {/ {inside_settings=1; next}
-      inside_settings && /}/ {inside_settings=0}
-      inside_settings && $0 ~ key {print gensub(/.*"([^"]+)".*/, "\\1", "g", $0)}
-      ' key="$1" "${flakePath}"
-    }
-
-    _browser=$(get_nix_value "browser =")
-    _terminal=$(get_nix_value "terminal =")
-    _fileManager=$(get_nix_value "fileManager =")
-
-    ${pkgs.yad}/bin/yad \
-      --center \
-      --title="Hyprland Keybinds" \
-      --no-buttons \
-      --list \
-      --width=745 \
-      --height=920 \
-      --column=Key: \
-      --column=Description: \
-      --column=Command: \
-      --timeout-indicator=bottom \
-      "SUPER Return" "Launch terminal" "$_terminal" \
-      "SUPER T" "Launch terminal" "$_terminal" \
-      "SUPER E" "Launch file manager" "$_fileManager" \
-      "SUPER F" "Launch browser" "$_browser" \
-      "SUPER SHIFT S" "Launch spotify" "spotify" \
-      "CTRL ALT Delete" "Open system monitor" "$_terminal -e 'btop'" \
-      "SUPER A" "Launch application menu" "launcher drun" \
-      "SUPER SPACE" "Launch application menu" "launcher drun" \
-      "SUPER SHIFT W" "Launch wallpaper menu" "launcher wallpaper" \
-      "SUPER SHIFT T" "Launch tmux sessions" "launcher tmux" \
-      "SUPER G" "Game launcher" "launcher games" \
-      "SUPER F9" "Enable night mode" "hyprsunset --temperature 2500" \
-      "SUPER F10" "Disable night mode" "pkill hyprsunset" \
-      "SUPER CTRL C" "Colour picker" "hyprpicker --autocopy" \
-      "SUPER, Left Click" "Move window with mouse" "movewindow" \
-      "SUPER, Right Click" "Resize window with mouse" "resizewindow" \
-      "SUPER SHIFT →" "Resize window right" "resizeactive 30 0" \
-      "SUPER SHIFT ←" "Resize window left" "resizeactive -30 0" \
-      "SUPER SHIFT ↑" "Resize window up" "resizeactive 0 -30" \
-      "SUPER SHIFT ↓" "Resize window down" "resizeactive 0 30" \
-      "SUPER SHIFT L" "Resize window right (HJKL)" "resizeactive 30 0" \
-      "SUPER SHIFT H" "Resize window left (HJKL)" "resizeactive -30 0" \
-      "SUPER SHIFT K" "Resize window up (HJKL)" "resizeactive 0 -30" \
-      "SUPER SHIFT J" "Resize window down (HJKL)" "resizeactive 0 30" \
-      "XF86MonBrightnessDown" "Decrease brightness" "brightnessctl set 2%-" \
-      "XF86MonBrightnessUp" "Increase brightness" "brightnessctl set +2%" \
-      "XF86AudioLowerVolume" "Lower volume" "pamixer -d 2" \
-      "XF86AudioRaiseVolume" "Increase volume" "pamixer -i 2%" \
-      "XF86AudioMicMute" "Mute microphone" "pamixer --default-source -t" \
-      "SUPER M" "Mute microphone" "pamixer --default-source -t" \
-      "XF86AudioMute" "Mute audio" "pamixer -t" \
-      "XF86AudioPlay" "Play/Pause media" "playerctl play-pause" \
-      "XF86AudioNext" "Next media track" "playerctl next" \
-      "XF86AudioPrev" "Previous media track" "playerctl previous" \
-      "SUPER Delete" "Exit Hyprland session" "exit" \
-      "SUPER W" "Toggle floating window" "togglefloating" \
-      "SUPER SHIFT G" "Toggle window group" "togglegroup" \
-      "ALT Return" "Toggle fullscreen" "fullscreen" \
-      "SUPER ALT L" "Lock screen" "hyprlock" \
-      "SUPER Backspace" "Power menu" "wlogout -b 4" \
-      "CTRL Escape" "Toggle Bar" "pkill waybar|hyprpanel || waybar|hyprpanel" \
-      "SUPER CTRL mouse_down" "zoom in" "zoom in" \
-      "SUPER CTRL mouse_up" "zoom out" "zoom out" \
-      "SUPER SHIFT N" "Open notification panel" "swaync-client -t -sw" \
-      "SUPER SHIFT Q" "Open notification panel" "swaync-client -t -sw" \
-      "SUPER Q" "Close active window" "killactive" \
-      "ALT F4" "Force kill active window" "forcekillactive" \
-      "SUPER Z" "Launch emoji picker" "launcher emoji" \
-      "SUPER ALT K" "Change keyboard layout" "keyboardswitch" \
-      "SUPER U" "Rebuild system" "$_terminal -e rebuild" \
-      "SUPER ALT G" "Enable game mode" "gamemode" \
-      "SUPER V" "Clipboard manager" "clipmanager" \
-      "SUPER SHIFT M" "Online music" "rofimusic" \
-      "SUPER SHIFT R" "Toggle Dell monitor rotation" "rotate-monitor" \
-      "SUPER ALT R" "Screen record (select area)" "screen-record a" \
-      "SUPER CTRL R" "Screen record (select monitor)" "screen-record m" \
-      "SUPER P" "Screenshot (select area)" "screenshot s" \
-      "SUPER CTRL P" "Screenshot (frozen screen)" "screenshot sf" \
-      "SUPER Print" "Screenshot (current monitor)" "screenshot m" \
-      "SUPER ALT P" "Screenshot (all monitors)" "screenshot p" \
-      "SUPER SHIFT CTRL ←" "Move window left" "movewindow l" \
-      "SUPER SHIFT CTRL →" "Move window right" "movewindow r" \
-      "SUPER SHIFT CTRL ↑" "Move window up" "movewindow u" \
-      "SUPER SHIFT CTRL ↓" "Move window down" "movewindow d" \
-      "SUPER CTRL S" "Move to scratchpad" "movetoworkspacesilent special" \
-      "SUPER S" "Toggle scratchpad workspace" "togglespecialworkspace" \
-      "SUPER Tab" "Cycle next window" "cyclenext" \
-      "SUPER CTRL →" "Switch to next workspace" "workspace r+1" \
-      "SUPER CTRL ←" "Switch to previous workspace" "workspace r-1" \
-      "SUPER CTRL ↓" "Go to first empty workspace" "workspace empty" \
-      "SUPER ←" "Move focus left" "movefocus l" \
-      "SUPER →" "Move focus right" "movefocus r" \
-      "SUPER ↑" "Move focus up" "movefocus u" \
-      "SUPER ↓" "Move focus down" "movefocus d" \
-      "ALT Tab" "Move focus down" "movefocus d" \
-      "SUPER 1-0" "Switch to workspace 1-10" "workspace 1-10" \
-      "SUPER ALT 10-20" "Switch to workspace 10-20" "workspace 10-20" \
-      "SUPER SHIFT 1-0" "Move to workspace 1-10" "movetoworkspace 1-10"
-  ''
+  exec ${pkgs.yad}/bin/yad \
+    --center \
+    --title="Hyprland Keybinds" \
+    --no-buttons \
+    --list \
+    --width=745 \
+    --height=920 \
+    --column=Key: \
+    --column=Action: \
+    "SUPER Return / T" "Launch terminal ($terminal)" \
+    "SUPER E" "Launch file manager ($file_manager)" \
+    "SUPER F" "Launch browser ($browser)" \
+    "SUPER SHIFT S" "Launch Spotify" \
+    "CTRL ALT Delete" "Open system monitor" \
+    "SUPER A / SPACE" "Launch application menu" \
+    "SUPER SHIFT W" "Choose wallpaper" \
+    "SUPER SHIFT T" "Choose tmux session" \
+    "SUPER G" "Launch game menu" \
+    "SUPER F9 / F10" "Enable / disable night mode" \
+    "SUPER CTRL C" "Pick and copy a color" \
+    "SUPER + left-drag" "Move window; align near edges" \
+    "SUPER + right-drag" "Resize window" \
+    "SUPER R" "Arrange workspace: centered / Dwindle, zones, main and pair eligibility; floating presets" \
+    "SUPER ALT ← / → / ↑ / ↓" "Float window in left / right / top / bottom half" \
+    "SUPER ALT 1 / 2 / 3" "Float window in left / center / right third" \
+    "SUPER ALT 4 / 5 / 6 / 7" "Float window in top-left / top-right / bottom-left / bottom-right quarter" \
+    "SUPER ALT SHIFT ↑ / ↓" "Float maximized in usable area / restore prior state" \
+    "SUPER SHIFT ← / → / ↑ / ↓" "Resize window" \
+    "SUPER SHIFT H / L / K / J" "Resize window using HJKL" \
+    "XF86MonBrightnessDown / Up" "Decrease / increase backlight" \
+    "SUPER ALT SHIFT mouse_up / down" "Adjust physical monitor brightness under pointer" \
+    "XF86AudioLowerVolume / RaiseVolume" "Decrease / increase output volume" \
+    "XF86AudioMicMute" "Toggle microphone mute" \
+    "XF86AudioMute" "Toggle output mute" \
+    "XF86AudioPlay / Pause" "Play or pause media" \
+    "XF86AudioNext / Prev" "Next / previous media track" \
+    "SUPER Delete" "Exit Hyprland gracefully" \
+    "SUPER W" "Detach without resizing / return to tiling" \
+    "SUPER SHIFT G" "Toggle window group" \
+    "ALT Return" "Toggle fullscreen" \
+    "SUPER ALT L" "Lock screen" \
+    "SUPER Backspace" "Open power menu" \
+    "CTRL Escape" "Toggle selected bar" \
+    "SUPER CTRL mouse_down / up" "Zoom in / out" \
+    "SUPER SHIFT N / Q" "Open notification center" \
+    "SUPER Q" "Close active window" \
+    "ALT F4" "Force kill active window" \
+    "SUPER Z" "Choose emoji" \
+    "SUPER ALT K" "Change keyboard layout" \
+    "SUPER U" "Open the guarded rebuild command" \
+    "SUPER ALT G" "Toggle game mode" \
+    "SUPER V" "Open clipboard history" \
+    "SUPER M" "Choose online music" \
+    "SUPER SHIFT R" "Toggle external monitor rotation" \
+    "SUPER ALT R / CTRL R" "Record selected area / monitor" \
+    "SUPER P / CTRL P" "Capture selected area / frozen screen" \
+    "SUPER Print / ALT P" "Capture focused monitor / all monitors" \
+    "SUPER SHIFT CTRL ← / → / ↑ / ↓" "Move window within workspace" \
+    "SUPER CTRL S / ALT S" "Move window to scratchpad without following" \
+    "SUPER S" "Toggle scratchpad workspace" \
+    "SUPER Tab" "Cycle and raise the next window" \
+    "SUPER CTRL → / ←" "Switch to next / previous relative workspace" \
+    "SUPER CTRL ↓" "Go to first empty workspace" \
+    "SUPER ← / → / ↑ / ↓" "Move focus" \
+    "SUPER H / L / K / J" "Move focus using HJKL" \
+    "ALT Tab" "Move focus down" \
+    "SUPER 1–0" "Switch to workspace 1–10" \
+    "SUPER SHIFT 1–0" "Move window to workspace 1–10" \
+    "SUPER CTRL 1–0" "Move window to workspace 1–10 without following" \
+    "SUPER ? / slash / CTRL K" "Open shortcut help"
+''

@@ -1,4 +1,7 @@
-{mkMcpNixos}: {
+{
+  mkMcpNixos,
+  piPackage,
+}: {
   config,
   pkgs,
   lib,
@@ -6,7 +9,7 @@
 }: let
   paths = import ./lib/paths.nix {inherit config;};
   package = import ./package.nix {
-    inherit pkgs mkMcpNixos paths;
+    inherit pkgs mkMcpNixos paths piPackage;
   };
   scripts = import ./scripts.nix {
     inherit pkgs lib paths;

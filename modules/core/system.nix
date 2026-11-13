@@ -35,6 +35,9 @@ in {
     settings = {
       accept-flake-config = false;
       builders-use-substitutes = true;
+      # Protect against full-disk Nix builds (GC cannot free live closures).
+      min-free = 15 * 1024 * 1024 * 1024;
+      max-free = 35 * 1024 * 1024 * 1024;
       substituters = [
         "https://cache.nixos.org/"
         "https://nix-community.cachix.org/"
@@ -60,6 +63,12 @@ in {
       use-xdg-base-directories = false;
     };
     optimise.automatic = true;
+    # Collect unreachable store objects automatically, but never prune bootable
+    # system generations by age. Keep explicit, verified GRUB rollback entries.
+    gc = {
+      automatic = true;
+      options = "";
+    };
     package = pkgs.nix;
   };
   time.timeZone = "${timezone}";

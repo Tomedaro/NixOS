@@ -17,12 +17,12 @@
       extraPlugins = [
         (pkgs.vimUtils.buildVimPlugin {
           pname = "vim-coach.nvim";
-          version = "unstable";
+          version = "unstable-2026-01-23";
 
           src = pkgs.fetchFromGitHub {
             owner = "shahshlok";
             repo = "vim-coach.nvim";
-            rev = "master";
+            rev = "de32ff4b04dadcf21286b7ed6337427e5c53b738";
             hash = "sha256-gXrTWq8pA7T2h4fSpx1F5fFVKbCSQ0VD1fK24q/tMIc=";
           };
 

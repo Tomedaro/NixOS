@@ -194,6 +194,15 @@ in {
       {
         providesNotifications = false;
       };
+    quickshell =
+      supportedHomeWith
+      (
+        {clock24h, ...}:
+          import ../modules/desktop/hyprland/programs/quickshell {inherit clock24h;}
+      )
+      {
+        providesNotifications = false;
+      };
     hyprpanel =
       legacyHybridWith
       ../modules/desktop/hyprland/programs/hyprpanel/system.nix

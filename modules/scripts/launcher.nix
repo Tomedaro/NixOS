@@ -30,44 +30,36 @@ in
       pkill rofi
       exit 0
     fi
+    rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/instrument.rasi"
+
 
     case $1 in
     drun)
-      # rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-7.rasi"
-      # rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-3.rasi"
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-2/style-2.rasi"
       r_override="entry{placeholder:'Search Applications...';}listview{lines:9;}"
 
-      rofi -show drun -theme-str "$r_override" -theme "$rofi_theme"
+      rofi -show drun -theme "$rofi_theme" -theme-str "$r_override"
       ;;
     window)
-      # rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-2/style-2.rasi"
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-4.rasi"
-      r_override="entry{placeholder:'Search Windows...';}listview{lines:12;}"
+      r_override="entry{placeholder:'Search Windows...';}listview{lines:9;}"
 
-      rofi -show window -theme-str "$r_override" -theme "$rofi_theme"
+      rofi -show window -theme "$rofi_theme" -theme-str "$r_override"
       ;;
     file)
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-2/style-2.rasi"
-      r_override="entry{placeholder:'Search Files...';}listview{lines:8;}"
+      r_override="entry{placeholder:'Search Files...';}listview{lines:9;}"
 
-      rofi -show filebrowser -theme-str "$r_override" -theme "$rofi_theme"
+      rofi -show filebrowser -theme "$rofi_theme" -theme-str "$r_override"
       ;;
     tmux)
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-4.rasi"
-      r_override="entry{placeholder:'Search Tmux Sessions...';}listview{lines:15;}"
+      r_override="entry{placeholder:'Search Tmux Sessions...';}listview{lines:9;}"
 
       sessions=$(tmux ls -F '#{session_name}: #{session_path} (#{session_windows} windows)' |
-        rofi -dmenu -i -theme-str "$r_override" -theme "$rofi_theme" | cut -d: -f1)
+        rofi -dmenu -i -theme "$rofi_theme" -theme-str "$r_override" | cut -d: -f1)
       if [[ $sessions ]]; then
         ${terminal} --hold -e tmux attach -t $sessions
       fi
       ;;
     wallpaper)
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/wallpaper-select.rasi"
       r_override="entry{placeholder:'Search Wallpapers...';}"
-      # rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-4.rasi"
-      # r_override="entry{placeholder:'Search Wallpapers...';}listview{lines:15;}"
 
       CACHE_DIR=${wallpaperThumbs}
       WALLPAPER_DIR="${wallpaperDir}"
@@ -75,8 +67,8 @@ in
       rofi_cmd() {
         rofi -dmenu \
           -i \
-          -theme-str "$r_override" \
-          -theme "$rofi_theme"
+          -theme "$rofi_theme" \
+          -theme-str "$r_override"
       }
 
       CHOICE=$(${lib.getExe pkgs.fd} --type f . "''${WALLPAPER_DIR}" \
@@ -88,14 +80,12 @@ in
       awww img "$WALLPAPER_DIR/$CHOICE" --transition-step 90 --transition-duration 1 --transition-fps 60 --transition-type wipe
       ;;
     emoji)
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-4/style-4.rasi"
-      r_override="entry{placeholder:'Search Emojis...';}listview{lines:15;}"
+      r_override="entry{placeholder:'Search Emojis...';}listview{lines:9;}"
 
       rofi -modi emoji -show emoji -theme "''${rofi_theme}" -theme-str "$r_override"
       ;;
     games)
-      r_override="entry{placeholder:'Search Games...';}listview{lines:15;}"
-      rofi_theme="''${XDG_CONFIG_HOME:-$HOME/.config}/rofi/launchers/type-1/style-5.rasi"
+      r_override="entry{placeholder:'Search Games...';}listview{lines:9;}"
 
       rofi -show games -modi games -theme "''${rofi_theme}" -theme-str "$r_override"
       ;;

@@ -3,7 +3,14 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    hyprland.url = "github:hyprwm/Hyprland";
+    hyprland.url = "github:hyprwm/Hyprland/df680d40f81fb72b4f222a427088ff643279b89f";
+    # Match the compositor's upstream dependency cohort; verify a real boot
+    # before promoting this isolated update candidate to known-good.
+    hyprland.inputs.nixpkgs.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
+    waybar = {
+      url = "github:Alexays/Waybar";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -19,7 +26,7 @@
 
     # Editors
     nixvim = {
-      url = "github:niksingh710/nvix"; # Personal fork — keep yours
+      url = "github:semi710/nvix/1a4b85289354d5e38dff1e9e1fc4f5c2c1bbd495";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nvchad4nix = {
@@ -133,6 +140,14 @@
           inherit inputs workstationSettings choices;
         };
       };
+
+    singularity = mkHost {host = "Singularity";};
+    instrument = import ./modules/desktop/hyprland/programs/quickshell/package.nix {
+      inherit lib;
+      pkgs = singularity.pkgs;
+      hyprlandPackage = singularity.config.programs.hyprland.package;
+      clock24h = singularity.config.workstation.localization.clock24h;
+    };
 
     variantsFor = {
       prefix,
@@ -287,7 +302,7 @@
     formatter = forAllToolSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
 
     nixosConfigurations = {
-      Singularity = mkHost {host = "Singularity";};
+      Singularity = singularity;
     };
 
     # Variant configurations are deliberately lazy and live outside `checks`.
@@ -320,6 +335,27 @@
       type = "app";
       program = "${checkVariants}/bin/check-variants";
       meta.description = "Evaluate supported non-baseline workstation variants serially";
+    };
+
+    apps.x86_64-linux.instrument-preview = {
+      type = "app";
+      program = lib.getExe instrument.preview;
+      meta.description = "Preview the Instrument shell components without replacing the desktop";
+    };
+    apps.x86_64-linux.instrument-check = {
+      type = "app";
+      program = lib.getExe instrument.check;
+      meta.description = "Check packaged Instrument models against isolated service fixtures";
+    };
+    apps.x86_64-linux.instrument-trial = {
+      type = "app";
+      program = lib.getExe instrument.trial;
+      meta.description = "Try the Instrument bar and compositor preset with automatic Waybar recovery";
+    };
+    apps.x86_64-linux.instrument-layout-trial = {
+      type = "app";
+      program = lib.getExe instrument.layoutTrial;
+      meta.description = "Try centered workspace layouts without restarting the bar or changing Hyprland";
     };
 
     checks.x86_64-linux = let
@@ -386,6 +422,19 @@
           ${pkgs.bash}/bin/bash -n scripts/nixos-assist
           find scripts -type f -name '*.sh' -print0 \
             | xargs -0 -r ${pkgs.bash}/bin/bash -n
+          touch "$out"
+        '';
+
+      generated-rebuild-syntax =
+        pkgs.runCommand "generated-rebuild-syntax-check" {
+          nativeBuildInputs = [pkgs.bash];
+        } ''
+          ${pkgs.bash}/bin/bash -n ${
+            import ./modules/scripts/rebuild.nix {
+              inherit pkgs;
+              nixosConfigurationName = "Singularity";
+            }
+          }/bin/rebuild
           touch "$out"
         '';
 
@@ -697,7 +746,7 @@
           touch "$out"
         '';
 
-      cleanup-policy = assert policyConfig.services.scx.enable == false;
+      cleanup-policy = assert policyConfig.services.scx-loader.enable == false;
       assert policyConfig.services.minidlna.enable == false;
       assert policyConfig.services.tlp.enable == true;
       assert policyConfig.services.devmon.enable == true;
@@ -710,7 +759,6 @@
       assert policyConfig.programs.gamemode.enable == true;
       assert policyConfig.programs.gamemode.enableRenice == false;
       assert !(builtins.hasAttr "gamemoded" policyConfig.security.wrappers);
-      assert policyConfig.programs.gamescope.capSysNice == true;
       assert policyConfig.programs.gnupg.agent.enable == true;
       assert policyConfig.programs.gnupg.agent.enableSSHSupport == true;
       assert policyConfig.hardware.keyboard.qmk.enable == true;

@@ -3,6 +3,12 @@
   choices = import ../../lib/choices.nix;
   supportedChoiceNames = set:
     builtins.attrNames (lib.filterAttrs (_: choice: choice.status == "supported") set);
+  selectableBarNames = set:
+    builtins.attrNames (lib.filterAttrs (_: choice:
+      choice.status
+      == "supported"
+      || (choice.status == "experimental" && (choice.selectable or false)))
+    set);
 in {
   options.workstation = {
     user.name = mkOption {
@@ -32,8 +38,8 @@ in {
       };
 
       bar = mkOption {
-        type = types.enum (supportedChoiceNames choices.hyprlandBars);
-        description = "Hyprland shell/bar selection.";
+        type = types.enum (selectableBarNames choices.hyprlandBars);
+        description = "Hyprland shell/bar selection; selectable experimental entries are explicit opt-ins.";
       };
 
       waybarTheme = mkOption {

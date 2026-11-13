@@ -3,29 +3,29 @@
   spicetifyPackages,
 }: {pkgs, ...}: let
   spicePkgs = spicetifyPackages.${pkgs.stdenv.hostPlatform.system};
-
-  marketplaceTheme = pkgs.runCommand "spicetify-marketplace-theme" {} ''
-    mkdir -p "$out"
-    printf '[Marketplace]\n' > "$out/color.ini"
-    touch "$out/user.css"
-  '';
+  termspot = pkgs.fetchFromGitHub {
+    owner = "fdeox";
+    repo = "termspot";
+    rev = "5b1ded9948009bbe32e4e6d05295114a339a600d";
+    hash = "sha256-XMHzmc5iiRyIXKDmzsMad9mneCwOvK+oDdJAoYpKqNs=";
+  };
 in {
   _class = "homeManager";
 
   imports = [spicetifyModule];
+  home.file.".local/share/licenses/termspot/LICENSE".source = "${termspot}/LICENSE";
 
   programs.spicetify = {
     enable = true;
     wayland = true;
 
-    # Placeholder theme required by Spicetify Marketplace for runtime theme
-    # installs. Marketplace-installed themes live in Spotify's browser
-    # storage, not in the flake; extensions/apps remain declarative below.
+    # Preserve TermSpot's own layout, typography, CRT effects and settings.
     theme = {
-      name = "marketplace";
-      src = marketplaceTheme;
+      name = "termspot";
+      src = termspot;
+      injectThemeJs = true;
     };
-    colorScheme = "Marketplace";
+    colorScheme = "FdeoxAmber";
 
     # spotifywm is X11-only and noisy under Hyprland/Wayland; Hyprland
     # already matches Spotify without LD_PRELOAD window-class patching.
