@@ -1,8 +1,26 @@
-{...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   instrument = import ../../../themes/instrument.nix;
   p = instrument.palette;
+  # Reloading these native configs toggles the effect without a daemon or animation.
+  defaultConfig = "${config.xdg.configHome}/kitty/kitty.conf";
+  cleanConfig = "${config.xdg.configHome}/kitty/clean.conf";
+  # Kitty cannot clear custom_shaders with "none" or an empty pipeline.
+  # Derive the clean profile from HM's complete config so other settings cannot drift.
+  cleanText = lib.concatMapStringsSep "\n" (
+    line:
+      if lib.hasPrefix "custom_shaders " line
+      then ""
+      else if lib.hasPrefix "map ctrl+shift+f8 " line
+      then "map ctrl+shift+f8 load_config_file ${defaultConfig}"
+      else line
+  ) (lib.splitString "\n" config.xdg.configFile."kitty/kitty.conf".text);
 in {
   _class = "homeManager";
+  xdg.configFile."kitty/clean.conf".text = cleanText;
   programs.kitty = {
     enable = true;
 
@@ -15,6 +33,7 @@ in {
       foreground = p.textPrimary;
       background = p.canvas;
       background_opacity = "1.0";
+      custom_shaders = "${./shaders}/instrument-crt.pipeline";
       cursor = p.accent;
       cursor_text_color = p.canvas;
       selection_foreground = p.textPrimary;
@@ -28,22 +47,23 @@ in {
       inactive_tab_foreground = p.textMuted;
       inactive_tab_background = p.surface;
       tab_bar_background = p.canvas;
-      window_padding_width = 8;
+      window_padding_width = instrument.geometry.padding;
+      # Warm ANSI colors, retaining distinct diagnostics and syntax colors.
       color0 = p.canvas;
       color1 = p.error;
       color2 = p.success;
-      color3 = p.warning;
-      color4 = "#86a9bf";
-      color5 = "#bd9ac2";
-      color6 = "#8abdb0";
+      color3 = p.accent;
+      color4 = "#8ca5ae";
+      color5 = "#b4969f";
+      color6 = "#a0b8a5";
       color7 = p.textPrimary;
       color8 = p.controlBorder;
-      color9 = "#f29a90";
-      color10 = "#ccdda3";
+      color9 = "#f0a194";
+      color10 = "#d2dca8";
       color11 = p.focus;
-      color12 = "#a3c6dc";
-      color13 = "#d9b5dd";
-      color14 = "#a8d9cc";
+      color12 = "#acc2c8";
+      color13 = "#d0b2b8";
+      color14 = "#c1d3bc";
       color15 = "#fff4df";
       # shell = "${pkgs.lib.getExe pkgs.tmux}";
 
@@ -60,8 +80,12 @@ in {
       update_check_interval = 0;
 
       # Tabs
-      tab_title_template = "{index}";
-      active_tab_font_style = "normal";
+      tab_title_template = " {index}: {title} ";
+      tab_title_max_length = 32;
+      tab_bar_edge = "top";
+      tab_bar_margin_width = instrument.geometry.spacing;
+      tab_bar_margin_height = "0 6";
+      active_tab_font_style = "bold";
       inactive_tab_font_style = "normal";
       tab_bar_style = "separator";
       tab_separator = " │ ";
@@ -73,6 +97,7 @@ in {
       "ctrl+alt+n" = "launch --cwd=current";
       "alt+w" = "copy_and_clear_or_interrupt";
       "ctrl+y" = "paste_from_clipboard";
+      "ctrl+shift+f8" = "load_config_file ${cleanConfig}";
 
       "alt+1" = "goto_tab 1";
       "alt+2" = "goto_tab 2";
