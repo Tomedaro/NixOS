@@ -17,6 +17,7 @@
     libreoffice-qt-stable
     signal-desktop
     anki-bin
+    learnharness
 
     # Terminal tools
     fuzzel

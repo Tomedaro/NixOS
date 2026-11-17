@@ -1,112 +1,11 @@
 {
   appId,
   appOrigin,
-  gamescope,
   hyprland,
   lib,
   pkgs,
   targetModelRegex,
-}: let
-  bridge = pkgs.writeShellApplication {
-    name = "geforce-now-gamescope-bridge";
-    runtimeInputs = [
-      pkgs.coreutils
-      pkgs.flatpak
-      pkgs.util-linux
-    ];
-
-    text = ''
-      app_id=${lib.escapeShellArg appId}
-      runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
-      nested_display="''${WAYLAND_DISPLAY:-}"
-
-      # The NixOS wrapper raises Gamescope's requested capability into its
-      # ambient set, which ordinary child execs inherit. Clear only the sets
-      # that propagate through execve before
-      # entering Flatpak, then re-run this bridge so the assertion below
-      # checks the exact credentials Flatpak will inherit.
-      if [[ "''${GFN_BRIDGE_CAPS_CLEARED:-}" != 1 ]]; then
-        export GFN_BRIDGE_CAPS_CLEARED=1
-        exec setpriv \
-          --inh-caps=-all \
-          --ambient-caps=-all \
-          "$0" "$@"
-      fi
-      unset GFN_BRIDGE_CAPS_CLEARED
-
-      if [[ ! "$nested_display" =~ ^gamescope-[0-9]+$ ]]; then
-        echo "Invalid Gamescope Wayland display: $nested_display" >&2
-        exit 70
-      fi
-
-      nested_socket="$runtime_dir/$nested_display"
-      if [[ ! -S "$nested_socket" ]]; then
-        echo "Gamescope Wayland socket is missing: $nested_socket" >&2
-        exit 71
-      fi
-
-      # Flatpak/Bubblewrap must receive an unprivileged process context. Keep
-      # this as a post-drop assertion so a future capability-policy change
-      # fails closed instead of reaching the sandbox boundary.
-      while read -r capability value _; do
-        case "$capability" in
-          CapInh:|CapPrm:|CapEff:|CapAmb:)
-            [[ "$value" =~ ^0+$ ]] || {
-              echo "Unsafe capability context reached the Flatpak bridge: $capability $value" >&2
-              exit 72
-            }
-            ;;
-        esac
-      done </proc/self/status
-
-      flatpak_args=(
-        --system
-        --nosocket=wayland
-        "--filesystem=xdg-run/$nested_display"
-      )
-
-      # --nosocket=wayland clears the display environment while constructing
-      # the sandbox. Pass the validated name as argv, then export it from the
-      # sandbox entry shell so only the private Gamescope socket is selected.
-      case "''${1:---launch}" in
-        --probe)
-          probe_marker="''${2:-}"
-          probe_name="''${probe_marker##*/}"
-          if [[ "$probe_marker" != "$runtime_dir/$probe_name" \
-            || ! "$probe_name" =~ ^geforce-now-bridge-probe\.[A-Za-z0-9]+$ \
-            || ! -f "$probe_marker" \
-            || -L "$probe_marker" \
-            || ! -O "$probe_marker" ]]; then
-            echo "Invalid bridge-probe marker: $probe_marker" >&2
-            exit 73
-          fi
-
-          flatpak run \
-            "''${flatpak_args[@]}" \
-            --command=/usr/bin/sh \
-            "$app_id" \
-            -eu -c \
-            "WAYLAND_DISPLAY=\$1; export WAYLAND_DISPLAY; test -S \"\$XDG_RUNTIME_DIR/\$WAYLAND_DISPLAY\"" \
-            sh "$nested_display"
-          printf 'passed\n' >"$probe_marker"
-          ;;
-        --launch)
-          exec flatpak run \
-            "''${flatpak_args[@]}" \
-            --command=/usr/bin/sh \
-            "$app_id" \
-            -eu -c \
-            "WAYLAND_DISPLAY=\$1; export WAYLAND_DISPLAY; exec /app/bin/GeForceNOW --no-relaunch" \
-            sh "$nested_display"
-          ;;
-        *)
-          echo "Unknown bridge mode: $1" >&2
-          exit 64
-          ;;
-      esac
-    '';
-  };
-in
+}:
   pkgs.writeShellApplication {
     name = "geforce-now";
 
@@ -114,7 +13,6 @@ in
     excludeShellChecks = ["SC2329"];
 
     runtimeInputs = [
-      bridge
       hyprland
       pkgs.coreutils
       pkgs.flatpak
@@ -127,8 +25,6 @@ in
     text = ''
       app_id=${lib.escapeShellArg appId}
       app_origin=${lib.escapeShellArg appOrigin}
-      gamescope_bin=${lib.escapeShellArg gamescope}
-      bridge_bin=${lib.escapeShellArg (lib.getExe bridge)}
       target_model_regex=${lib.escapeShellArg targetModelRegex}
 
       runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
@@ -233,7 +129,7 @@ in
         jq -n \
           --arg pid "$pid" \
           --arg start "$start" \
-          '{version: 1, gamescopePid: $pid, gamescopeStartTime: $start}' \
+          '{version: 2, flatpakPid: $pid, flatpakStartTime: $start}' \
           >"$temporary"
         mv -f "$temporary" "$state_file"
       }
@@ -264,12 +160,12 @@ in
         fi
       }
 
-      terminate_recorded_gamescope() {
+      terminate_recorded_flatpak() {
         local pid start
 
         [[ -f "$state_file" ]] || return 0
-        pid="$(jq -r '.gamescopePid // empty' "$state_file" 2>/dev/null || true)"
-        start="$(jq -r '.gamescopeStartTime // empty' "$state_file" 2>/dev/null || true)"
+        pid="$(jq -r '.flatpakPid // empty' "$state_file" 2>/dev/null || true)"
+        start="$(jq -r '.flatpakStartTime // empty' "$state_file" 2>/dev/null || true)"
         terminate_exact_process "$pid" "$start"
       }
 
@@ -282,7 +178,7 @@ in
         [[ -f "$state_file" ]] || return 0
 
         rm -f "$start_gate"
-        terminate_recorded_gamescope
+        terminate_recorded_flatpak
         flatpak kill "$app_id" >/dev/null 2>&1 || true
         reload_declarative_state \
           || die "Recovery could not reload the declarative Hyprland state; the recovery marker was retained."
@@ -300,7 +196,7 @@ in
         fi
 
         terminate_exact_process "$child_pid" "$child_start" || true
-        terminate_recorded_gamescope || true
+        terminate_recorded_flatpak || true
 
         if [[ -n "$child_pid" ]]; then
           wait "$child_pid" 2>/dev/null || true
@@ -382,7 +278,7 @@ in
 
       check_setup() {
         local notify_success="''${1:-false}"
-        local runtime origin gamescope_version monitors target
+        local runtime origin monitors target
 
         runtime="$(flatpak info --system --show-runtime "$app_id" 2>/dev/null)" \
           || die "The system GeForce NOW Flatpak is not installed."
@@ -391,18 +287,9 @@ in
         [[ "$origin" == "$app_origin" ]] \
           || die "GeForce NOW has unexpected Flatpak origin '$origin' (expected '$app_origin')."
 
-        [[ -x "$gamescope_bin" ]] \
-          || die "The NixOS Gamescope wrapper is missing: $gamescope_bin"
-
-        gamescope_version="$("$gamescope_bin" --version 2>&1 | head -1 || true)"
-        [[ -n "$gamescope_version" ]] \
-          || die "The host Gamescope binary could not report its version."
-
         printf 'GFN app:          %s\n' "$app_id"
         printf 'GFN origin:       %s\n' "$origin"
         printf 'GFN runtime:      %s\n' "$runtime"
-        printf 'Host Gamescope:   %s\n' "$gamescope_bin"
-        printf 'Gamescope:        %s\n' "$gamescope_version"
 
         if compositor_available; then
           monitors="$("''${hypr[@]}" -j monitors)"
@@ -418,63 +305,8 @@ in
 
         printf 'Compatibility:    OK\n'
         if [[ "$notify_success" == true ]]; then
-          notify normal "Host Gamescope compatibility check passed."
+          notify normal "Direct Wayland compatibility check passed."
         fi
-      }
-
-      bridge_check() {
-        local gamescope_status probe_marker probe_result
-
-        validate_runtime_dir
-        compositor_available \
-          || die "An active Hyprland session is required for the bridge check."
-        check_setup false >/dev/null
-
-        if flatpak_running; then
-          die "Close GeForce NOW before running the Gamescope bridge check."
-        fi
-
-        probe_marker="$(
-          mktemp "$runtime_dir/geforce-now-bridge-probe.XXXXXX"
-        )" || die "Could not create the bridge-probe marker."
-        printf 'pending\n' >"$probe_marker"
-
-        # Gamescope 3.16.25 can segfault while tearing down a short-lived
-        # nested session. Trust only the marker written by the host bridge
-        # after Flatpak's in-sandbox socket test succeeds, never Gamescope's
-        # cleanup status by itself.
-        if timeout \
-          --signal=TERM \
-          --kill-after=5s \
-          30s \
-          "$gamescope_bin" \
-          --backend wayland \
-          --expose-wayland \
-          -W 64 \
-          -H 64 \
-          -- \
-          "$bridge_bin" --probe "$probe_marker"; then
-          gamescope_status=0
-        else
-          gamescope_status=$?
-        fi
-
-        if [[ -f "$probe_marker" ]]; then
-          probe_result="$(<"$probe_marker")"
-        else
-          probe_result=missing
-        fi
-        rm -f -- "$probe_marker"
-        [[ "$probe_result" == passed ]] \
-          || die "The in-sandbox Wayland-socket probe failed (Gamescope status $gamescope_status)."
-
-        if (( gamescope_status != 0 )); then
-          printf 'Gamescope probe cleanup status %d ignored after attested bridge success.\n' \
-            "$gamescope_status"
-        fi
-
-        printf 'Gamescope bridge: OK\n'
-        notify normal "Host Gamescope → Flatpak Wayland bridge check passed."
       }
 
       reset_setup() {
@@ -493,21 +325,16 @@ in
           check_setup true
           exit 0
           ;;
-        --bridge-check)
-          bridge_check
-          exit 0
-          ;;
         --reset)
           reset_setup
           exit 0
           ;;
         -h|--help)
           cat <<'EOF'
-      Usage: geforce-now [--check|--bridge-check|--reset]
+      Usage: geforce-now [--check|--reset]
 
-        no argument     Launch GFN through host Gamescope
-        --check         Verify GFN, host Gamescope, and monitor discovery
-        --bridge-check  Test the private Gamescope-to-Flatpak Wayland socket
+        no argument     Launch GFN directly with automatic monitor scaling
+        --check         Verify GFN and monitor discovery
         --reset         Stop managed GFN and restore declarative Hyprland state
       EOF
           exit 0
@@ -554,14 +381,6 @@ in
       target_monitor="$(resolve_target_monitor "$monitors")"
       [[ -n "$target_monitor" ]] || die "No launch monitor could be resolved."
 
-      output_width="$(
-        jq -er --arg target "$target_monitor" \
-          '.[] | select(.name == $target) | .width' <<<"$monitors"
-      )"
-      output_height="$(
-        jq -er --arg target "$target_monitor" \
-          '.[] | select(.name == $target) | .height' <<<"$monitors"
-      )"
       expected="$(expected_geometry "$monitors" "$target_monitor")"
 
       # From this point onward, an extant state file means a reload is needed.
@@ -612,12 +431,11 @@ in
           || die "Hyprland did not apply the exact scale-1 geometry without collateral monitor changes."
       fi
 
-      # Gamescope 3.16.25 uses the stable outer app-id `gamescope`. Applying
-      # placement before map avoids the broken focus-and-move tiled window.
+      # Place the native GFN window before map, without a nested compositor.
       rule_lua="$(
         jq -nr --arg monitor "$target_monitor" '
           "hl.window_rule({\n" +
-          "  match = { class = \"^(gamescope)$\" },\n" +
+          "  match = { class = \"^(GeForceNOW)$\" },\n" +
           "  monitor = " + ($monitor | @json) + ",\n" +
           "  fullscreen = true,\n" +
           "})"
@@ -637,7 +455,7 @@ in
       trap 'pending_signal=143' TERM HUP
 
       # The subshell records its own PID and Linux start time before exec.
-      # It does not enter Gamescope until the supervisor opens the start gate.
+      # It does not enter Flatpak until the supervisor opens the start gate.
       # If the supervisor is SIGKILLed first, the child observes that its exact
       # PID/start-time identity vanished and exits without creating an orphan.
       (
@@ -660,15 +478,12 @@ in
         done
         [[ "$gate_open" == true ]] || exit 125
 
-        exec "$gamescope_bin" \
-          --backend wayland \
-          --expose-wayland \
-          --force-grab-cursor \
-          -W "$output_width" \
-          -H "$output_height" \
-          -f \
-          -- \
-          "$bridge_bin" --launch
+        exec flatpak run \
+          --system \
+          --env=ENABLE_GAMESCOPE=0 \
+          --env=ENABLE_GAMESCOPE_HDR=0 \
+          --env=GAMESCOPE_HDR=0 \
+          "$app_id" --no-relaunch
       ) &
       child_pid=$!
       child_start="$(proc_starttime "$child_pid" 2>/dev/null || true)"
@@ -680,12 +495,12 @@ in
       fi
 
       [[ "$child_start" =~ ^[0-9]+$ ]] \
-        || die "Host Gamescope exited before its recovery state was recorded."
+        || die "GFN exited before its recovery state was recorded."
 
       state_recorded=false
       for _ in $(seq 1 40); do
-        state_pid="$(jq -r '.gamescopePid // empty' "$state_file" 2>/dev/null || true)"
-        state_start="$(jq -r '.gamescopeStartTime // empty' "$state_file" 2>/dev/null || true)"
+        state_pid="$(jq -r '.flatpakPid // empty' "$state_file" 2>/dev/null || true)"
+        state_start="$(jq -r '.flatpakStartTime // empty' "$state_file" 2>/dev/null || true)"
         if [[ "$state_pid" == "$child_pid" && "$state_start" == "$child_start" ]]; then
           state_recorded=true
           break
@@ -693,7 +508,7 @@ in
         sleep 0.05
       done
       [[ "$state_recorded" == true ]] \
-        || die "Host Gamescope recovery state was not recorded atomically."
+        || die "GFN recovery state was not recorded atomically."
 
       umask 077
       : >"$start_gate"
@@ -702,12 +517,11 @@ in
       for _ in $(seq 1 300); do
         clients="$("''${hypr[@]}" -j clients 2>/dev/null || true)"
         window_address="$(
-          jq -r --argjson pid "$child_pid" '
+          jq -r '
             [
               .[]
               | select((.mapped // true) == true)
-              | select(.pid == $pid)
-              | select((.class // "") == "gamescope")
+              | select((.class // "") == "GeForceNOW")
               | .address
             ][0] // empty
           ' <<<"$clients" 2>/dev/null || true
@@ -717,13 +531,13 @@ in
         if ! kill -0 "$child_pid" 2>/dev/null; then
           if wait "$child_pid"; then rc=0; else rc=$?; fi
           child_pid=""
-          die "Host Gamescope/GFN exited during startup (status $rc)."
+          die "GFN exited during startup (status $rc)."
         fi
         sleep 0.1
       done
 
       [[ -n "$window_address" ]] \
-        || die "Host Gamescope started but no outer window appeared within 30 seconds."
+        || die "GFN started but no native window appeared within 30 seconds."
 
       target_id="$(
         "''${hypr[@]}" -j monitors \
@@ -731,7 +545,7 @@ in
             '[.[] | select(.name == $target) | .id][0] // empty'
       )"
       [[ "$target_id" =~ ^[0-9]+$ ]] \
-        || die "The target monitor disappeared while Gamescope was starting."
+        || die "The target monitor disappeared while GFN was starting."
       placement_ok=false
       for _ in $(seq 1 40); do
         if "''${hypr[@]}" -j clients \
@@ -751,14 +565,14 @@ in
       done
 
       [[ "$placement_ok" == true ]] \
-        || die "The map-time Gamescope monitor/fullscreen rule did not take effect."
+        || die "The map-time GFN monitor/fullscreen rule did not take effect."
 
       # Brief remaps are tolerated; one continuous second of absence is close.
       missing=0
       while (( missing < 5 )); do
         if "''${hypr[@]}" -j clients \
-          | jq -e --argjson pid "$child_pid" \
-            'any(.[]; (.mapped // true) == true and .pid == $pid)' \
+          | jq -e \
+            'any(.[]; (.mapped // true) == true and (.class // "") == "GeForceNOW")' \
             >/dev/null 2>&1; then
           missing=0
         else

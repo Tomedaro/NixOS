@@ -93,6 +93,15 @@ choice to both system and user composition. Steam, GameMode, Gamescope,
 graphics, firewall, and gaming package policy remain in the system module.
 MangoHud's settings, session-wide integration, and MPV override are preserved.
 
+GeForce NOW launches its official Flatpak directly on Wayland, with its bundled
+Gamescope path disabled. The launcher temporarily sets the selected monitor
+(prefer the Dell S2721DGF, otherwise focused/first) to scale 1 and places GFN
+fullscreen there. Closing GFN, startup failure, or `geforce-now --reset` restores
+declarative Hyprland state; the next launch also recovers interrupted sessions.
+Other monitors retain their geometry and bit depth during the session.
+GFN no longer depends on the host Gamescope package, security wrapper, or socket
+bridge. Steam's Gamescope configuration is unchanged.
+
 B4C validation evaluates a temporary second Home Manager user, checks that
 Daniil's personal payloads do not appear there, and tests that injecting a shared
 module fails the new ownership assertion. It also evaluates standalone Daniil

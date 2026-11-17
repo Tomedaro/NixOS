@@ -117,6 +117,27 @@ rollback N
 
 Replace `N` with the generation number (e.g., `69`).
 
+### LearnHarness
+
+LearnHarness is installed for Daniil through Home Manager. Its x86-64 Linux
+AppImage is pinned in `pkgs/learnharness.nix`, exposed by `pkgs/default.nix`,
+and selected in `users/daniil/packages.nix`. The package installs the application
+launcher and icon. AppImage self-updates are disabled by leaving `APPIMAGE`
+unset; the upstream update controls remain visible but cannot update this package.
+
+To upgrade, change `version` in `pkgs/learnharness.nix` and obtain the new hash:
+
+```bash
+nix store prefetch-file --json --hash-type sha256 \
+  https://github.com/amosblomqvist/learnharness/releases/download/v<VERSION>/LearnHarness-<VERSION>-x86_64.AppImage
+```
+
+Update `hash`, build the package, and use the safe rebuild workflow above.
+Ensure new package files are added to Git before rebuilding this Git-backed flake.
+Enter provider keys in the application, never in Nix expressions. Mutable state
+lives under `${XDG_CONFIG_HOME:-$HOME/.config}/LearnHarness`; back it up before
+upgrades because a Nix rollback does not undo application data migrations.
+
 ### Keybindings
 
 View all keybindings with `Super + ?` or `Super + Ctrl + K`.
