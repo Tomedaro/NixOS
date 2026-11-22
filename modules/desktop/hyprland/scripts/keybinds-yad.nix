@@ -15,32 +15,33 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
   exec ${pkgs.yad}/bin/yad \
     --center \
     --title="Hyprland Keybinds" \
+    --text="EurKEY shortcuts; Colemak-DH labels in parentheses refer to the same physical keys." \
     --no-buttons \
     --list \
     --width=745 \
     --height=920 \
     --column=Key: \
     --column=Action: \
-    "SUPER Return / T" "Launch terminal ($terminal)" \
-    "SUPER E" "Launch file manager ($file_manager)" \
-    "SUPER F" "Launch browser ($browser)" \
-    "SUPER SHIFT S" "Launch Spotify" \
+    "SUPER Return / F (T)" "Launch terminal ($terminal)" \
+    "SUPER K (E)" "Launch file manager ($file_manager)" \
+    "SUPER E (F)" "Launch browser ($browser)" \
+    "SUPER SHIFT D (S)" "Launch Spotify" \
     "CTRL ALT Delete" "Open system monitor" \
     "SUPER A / SPACE" "Launch application menu" \
     "SUPER SHIFT W" "Choose wallpaper" \
-    "SUPER SHIFT T" "Choose tmux session" \
+    "SUPER SHIFT F (T)" "Choose tmux session" \
     "SUPER G" "Launch game menu" \
     "SUPER F9 / F10" "Enable / disable night mode" \
-    "SUPER CTRL C" "Pick and copy a color" \
+    "SUPER CTRL X (C)" "Pick and copy a color" \
     "SUPER + left-drag" "Move window; align near edges" \
     "SUPER + right-drag" "Resize window" \
-    "SUPER R" "Arrange workspace: centered / Dwindle, zones, main and pair eligibility; floating presets" \
+    "SUPER S (R)" "Arrange workspace: centered / Dwindle, zones, main and pair eligibility; floating presets" \
     "SUPER ALT ← / → / ↑ / ↓" "Float window in left / right / top / bottom half" \
     "SUPER ALT 1 / 2 / 3" "Float window in left / center / right third" \
     "SUPER ALT 4 / 5 / 6 / 7" "Float window in top-left / top-right / bottom-left / bottom-right quarter" \
     "SUPER ALT SHIFT ↑ / ↓" "Float maximized in usable area / restore prior state" \
     "SUPER SHIFT ← / → / ↑ / ↓" "Resize window" \
-    "SUPER SHIFT H / L / K / J" "Resize window using HJKL" \
+    "SUPER SHIFT M / U / N / Y (H / L / K / J)" "Resize window" \
     "XF86MonBrightnessDown / Up" "Decrease / increase backlight" \
     "SUPER ALT SHIFT mouse_up / down" "Adjust physical monitor brightness under pointer" \
     "XF86AudioLowerVolume / RaiseVolume" "Decrease / increase output volume" \
@@ -52,34 +53,35 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     "SUPER W" "Detach without resizing / return to tiling" \
     "SUPER SHIFT G" "Toggle window group" \
     "ALT Return" "Toggle fullscreen" \
-    "SUPER ALT L" "Lock screen" \
+    "SUPER ALT U (L)" "Lock screen" \
     "SUPER Backspace" "Open power menu" \
     "CTRL Escape" "Toggle selected bar" \
     "SUPER CTRL mouse_down / up" "Zoom in / out" \
-    "SUPER SHIFT N / Q" "Open notification center" \
+    "SUPER SHIFT J (N) / Q" "Open notification center" \
     "SUPER Q" "Close active window" \
     "ALT F4" "Force kill active window" \
-    "SUPER Z" "Choose emoji" \
-    "SUPER ALT K" "Change keyboard layout" \
-    "SUPER U" "Open the guarded rebuild command" \
+    "SUPER B (Z)" "Choose emoji" \
+    "SUPER ALT N (K)" "Change keyboard layout" \
+    "SUPER I (U)" "Open the guarded rebuild command" \
     "SUPER ALT G" "Toggle game mode" \
     "SUPER V" "Open clipboard history" \
-    "SUPER M" "Choose online music" \
-    "SUPER SHIFT R" "Toggle external monitor rotation" \
-    "SUPER ALT R / CTRL R" "Record selected area / monitor" \
-    "SUPER P / CTRL P" "Capture selected area / frozen screen" \
-    "SUPER Print / ALT P" "Capture focused monitor / all monitors" \
+    "SUPER H (M)" "Choose online music" \
+    "SUPER SHIFT S (R)" "Toggle external monitor rotation" \
+    "SUPER ALT S / CTRL S (R)" "Record selected area / monitor" \
+    "SUPER R / CTRL R (P)" "Capture selected area / frozen screen" \
+    "SUPER Print / ALT R (P)" "Capture focused monitor / all monitors" \
     "SUPER SHIFT CTRL ← / → / ↑ / ↓" "Move window within workspace" \
-    "SUPER CTRL S / ALT S" "Move window to scratchpad without following" \
-    "SUPER S" "Toggle scratchpad workspace" \
+    "SUPER SHIFT CTRL M / U / N / Y (H / L / K / J)" "Move window within workspace" \
+    "SUPER CTRL D / ALT D (S)" "Move window to scratchpad without following" \
+    "SUPER D (S)" "Toggle scratchpad workspace" \
     "SUPER Tab" "Cycle and raise the next window" \
     "SUPER CTRL → / ←" "Switch to next / previous relative workspace" \
     "SUPER CTRL ↓" "Go to first empty workspace" \
     "SUPER ← / → / ↑ / ↓" "Move focus" \
-    "SUPER H / L / K / J" "Move focus using HJKL" \
+    "SUPER M / U / N / Y (H / L / K / J)" "Move focus" \
     "ALT Tab" "Move focus down" \
     "SUPER 1–0" "Switch to workspace 1–10" \
     "SUPER SHIFT 1–0" "Move window to workspace 1–10" \
     "SUPER CTRL 1–0" "Move window to workspace 1–10 without following" \
-    "SUPER ? / slash / CTRL K" "Open shortcut help"
+    "SUPER ? / slash / CTRL N (K)" "Open shortcut help"
 ''

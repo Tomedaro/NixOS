@@ -1,21 +1,22 @@
+-- EurKEY key names preserve the physical positions of the former global us(colemak_dh) bindings.
 -- Resize windows
 hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + left", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true })
 hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true })
 
--- Resize windows with hjkl keys
-hl.bind(mainMod .. " + SHIFT + l", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + h", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + k", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true })
-hl.bind(mainMod .. " + SHIFT + j", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true })
+-- Resize windows with the former Colemak-DH HJKL positions (M/Y/N/U in EurKEY).
+hl.bind(mainMod .. " + SHIFT + u", hl.dsp.window.resize({ x = 30, y = 0 }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + m", hl.dsp.window.resize({ x = -30, y = 0 }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + n", hl.dsp.window.resize({ x = 0, y = -30 }), { repeating = true })
+hl.bind(mainMod .. " + SHIFT + y", hl.dsp.window.resize({ x = 0, y = 30 }), { repeating = true })
 
 -- Move/Resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Arrange only the selected window; normal Dwindle drag/resize remains intact.
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(instrument_arrange))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(instrument_arrange))
 for key, operation in pairs({
 	left = "left",
 	right = "right",
@@ -58,7 +59,7 @@ hl.bind("xf86AudioPrev", hl.dsp.exec_cmd("playerctl previous")) -- go to previou
 -- Keybinds help menu
 hl.bind(mainMod .. " + question", hl.dsp.exec_cmd(keybinds_yad))
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd(keybinds_yad))
-hl.bind(mainMod .. " + CTRL + K", hl.dsp.exec_cmd(keybinds_yad))
+hl.bind(mainMod .. " + CTRL + N", hl.dsp.exec_cmd(keybinds_yad))
 
 hl.bind(
 	mainMod .. " + F8",
@@ -79,7 +80,7 @@ hl.bind(mainMod .. " + W", function()
 end)
 hl.bind(mainMod .. " + SHIFT + G", hl.dsp.group.toggle()) -- toggle the window on focus to group
 hl.bind("ALT + return", hl.dsp.window.fullscreen()) -- toggle the window on focus to fullscreen
-hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock")) -- lock screen
+hl.bind(mainMod .. " + ALT + U", hl.dsp.exec_cmd("hyprlock")) -- lock screen
 hl.bind(mainMod .. " + backspace", hl.dsp.exec_cmd("pkill -x wlogout || instrument-power-menu")) -- power menu
 hl.bind("CONTROL + ESCAPE", hl.dsp.exec_cmd(bar_toggle)) -- toggle bar
 hl.bind(mainMod .. " + CTRL + mouse_down", hl.dsp.exec_cmd(zoom .. " in")) -- zoom in
@@ -87,40 +88,40 @@ hl.bind(mainMod .. " + CTRL + mouse_up", hl.dsp.exec_cmd(zoom .. " out")) -- zoo
 
 -- Applications/Programs
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(term))
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(term))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManagerScript .. " " .. fileManager))
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(editor))
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(browser))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("spotify"))
-hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("youtube-music"))
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(term))
+hl.bind(mainMod .. " + K", hl.dsp.exec_cmd(fileManagerScript .. " " .. fileManager))
+hl.bind(mainMod .. " + X", hl.dsp.exec_cmd(editor))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(browser))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("spotify"))
+hl.bind(mainMod .. " + SHIFT + O", hl.dsp.exec_cmd("youtube-music"))
 hl.bind("CONTROL + ALT + DELETE", hl.dsp.exec_cmd(term .. " -e btop")) -- System Monitor
-hl.bind("CONTROL + ALT + M", hl.dsp.exec_cmd(term .. ' --class "microfetch" --hold -e microfetch')) -- System Fetch
-hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("hyprpicker --autocopy --format=hex")) -- Colour Picker
+hl.bind("CONTROL + ALT + H", hl.dsp.exec_cmd(term .. ' --class "microfetch" --hold -e microfetch')) -- System Fetch
+hl.bind(mainMod .. " + CTRL + X", hl.dsp.exec_cmd("hyprpicker --autocopy --format=hex")) -- Colour Picker
 
 -- Window manager
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(launcher .. " drun")) -- launch desktop applications
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(launcher .. " drun")) -- launch desktop applications
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(launcher .. " wallpaper")) -- launch wallpaper switcher
-hl.bind(mainMod .. " + Z", hl.dsp.exec_cmd(launcher .. " emoji")) -- launch emoji picker
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd(launcher .. " tmux")) -- launch tmux sessions
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(launcher .. " emoji")) -- launch emoji picker
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(launcher .. " tmux")) -- launch tmux sessions
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(launcher .. " games")) -- game launcher
 -- hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd(launcher .. " window")) # switch between desktop applications
--- hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(launcher .. " file")) # brrwse system files
-hl.bind(mainMod .. " + ALT + K", hl.dsp.exec_cmd(keyboardswitch)) -- change keyboard layout
-hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw")) -- swayNC panel
+-- hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(launcher .. " file")) # brrwse system files
+hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd(keyboardswitch)) -- change keyboard layout
+hl.bind(mainMod .. " + SHIFT + J", hl.dsp.exec_cmd("swaync-client -t -sw")) -- swayNC panel
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("swaync-client -t -sw")) -- swayNC panel
 hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd(gamemode)) -- disable hypr effects for gamemode
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipmanager)) -- Clipboard Manager
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(rofimusic)) -- online music
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(rofimusic)) -- online music
 
 -- Screen rotation and screencapture
-hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(rotate_monitor)) -- Toggle Dell external monitor rotation
-hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd(screen_record .. " a")) -- Screen Record (area select)
-hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(screen_record .. " m")) -- Screen Record (monitor select)
-hl.bind(mainMod .. " + P", hl.dsp.exec_cmd(screenshot .. " s")) -- drag to snip an area / click on a window to print it
-hl.bind(mainMod .. " + CTRL + P", hl.dsp.exec_cmd(screenshot .. " sf")) -- frozen screen, drag to snip an area / click on a window to print it
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(rotate_monitor)) -- Toggle Dell external monitor rotation
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd(screen_record .. " a")) -- Screen Record (area select)
+hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd(screen_record .. " m")) -- Screen Record (monitor select)
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(screenshot .. " s")) -- drag to snip an area / click on a window to print it
+hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(screenshot .. " sf")) -- frozen screen, drag to snip an area / click on a window to print it
 hl.bind(mainMod .. " + print", hl.dsp.exec_cmd(screenshot .. " m")) -- print focused monitor
-hl.bind(mainMod .. " + ALT + P", hl.dsp.exec_cmd(screenshot .. " p")) -- print all monitor outputs
+hl.bind(mainMod .. " + ALT + R", hl.dsp.exec_cmd(screenshot .. " p")) -- print all monitor outputs
 
 -- Switch between floating windows. Keep the two compositor actions atomic so
 -- a future bind reordering cannot separate focus and stacking behavior.
@@ -143,11 +144,11 @@ hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "u" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "d" }))
 hl.bind("ALT + Tab", hl.dsp.focus({ direction = "d" }))
 
--- Move focus with mainMod + HJKL keys
-hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "l" }))
-hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "r" }))
-hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "u" }))
-hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "d" }))
+-- Move focus with the former Colemak-DH HJKL positions (M/Y/N/U in EurKEY).
+hl.bind(mainMod .. " + m", hl.dsp.focus({ direction = "l" }))
+hl.bind(mainMod .. " + u", hl.dsp.focus({ direction = "r" }))
+hl.bind(mainMod .. " + n", hl.dsp.focus({ direction = "u" }))
+hl.bind(mainMod .. " + y", hl.dsp.focus({ direction = "d" }))
 
 -- Switch scrolling columns
 hl.bind(mainMod .. " + period", hl.dsp.layout("move +col"))
@@ -165,7 +166,7 @@ hl.bind(mainMod .. " + CTRL + mouse:275", hl.dsp.window.move({ workspace = "6", 
 hl.bind(mainMod .. " + CTRL + ALT + mouse:275", hl.dsp.window.move({ workspace = "7", follow = false }))
 
 -- Rebuild NixOS with a KeyBind
-hl.bind(mainMod .. " + U", hl.dsp.exec_cmd(term .. " --hold -e rebuild"))
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(term .. " --hold -e rebuild"))
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -181,16 +182,16 @@ hl.bind(mainMod .. " + SHIFT + CTRL + right", hl.dsp.window.move({ direction = "
 hl.bind(mainMod .. " + SHIFT + CTRL + up", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + CTRL + down", hl.dsp.window.move({ direction = "d" }))
 
--- Move active window around current workspace with mainMod + SHIFT + CTRL [HLJK]
-hl.bind(mainMod .. " + SHIFT + CTRL + H", hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + CTRL + L", hl.dsp.window.move({ direction = "r" }))
-hl.bind(mainMod .. " + SHIFT + CTRL + K", hl.dsp.window.move({ direction = "u" }))
-hl.bind(mainMod .. " + SHIFT + CTRL + J", hl.dsp.window.move({ direction = "d" }))
+-- Move active window using the former Colemak-DH HJKL positions (M/Y/N/U in EurKEY).
+hl.bind(mainMod .. " + SHIFT + CTRL + M", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + CTRL + U", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mainMod .. " + SHIFT + CTRL + N", hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + CTRL + Y", hl.dsp.window.move({ direction = "d" }))
 
 -- Special workspaces (scratchpad)
-hl.bind(mainMod .. " + CTRL + S", hl.dsp.window.move({ workspace = "special", follow = false }))
-hl.bind(mainMod .. " + ALT + S", hl.dsp.window.move({ workspace = "special", follow = false }))
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("special"))
+hl.bind(mainMod .. " + CTRL + D", hl.dsp.window.move({ workspace = "special", follow = false }))
+hl.bind(mainMod .. " + ALT + D", hl.dsp.window.move({ workspace = "special", follow = false }))
+hl.bind(mainMod .. " + D", hl.dsp.workspace.toggle_special("special"))
 
 -- workspaces 1-10
 for i = 1, 10 do
