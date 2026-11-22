@@ -107,7 +107,7 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(launcher .. " tmux")) -- laun
 hl.bind(mainMod .. " + G", hl.dsp.exec_cmd(launcher .. " games")) -- game launcher
 -- hl.bind(mainMod .. " + tab", hl.dsp.exec_cmd(launcher .. " window")) # switch between desktop applications
 -- hl.bind(mainMod .. " + S", hl.dsp.exec_cmd(launcher .. " file")) # brrwse system files
-hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd(keyboardswitch)) -- change keyboard layout
+hl.bind(keyboard_shortcut, hl.dsp.exec_cmd(keyboard_cycle)) -- next keyboard layout
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.exec_cmd("swaync-client -t -sw")) -- swayNC panel
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("swaync-client -t -sw")) -- swayNC panel
 hl.bind(mainMod .. " + ALT + G", hl.dsp.exec_cmd(gamemode)) -- disable hypr effects for gamemode

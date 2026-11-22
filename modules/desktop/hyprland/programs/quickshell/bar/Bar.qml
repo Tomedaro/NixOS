@@ -42,6 +42,9 @@ ShellRoot {
     ConnectivityStatus {
         id: connectivity
     }
+    KeyboardStatus {
+        id: keyboard
+    }
     MediaStatus {
         id: media
         cavaConfigPath: Quickshell.shellDir + "/bar/cava.conf"
@@ -402,6 +405,11 @@ ShellRoot {
                         anchors.verticalCenter: parent.verticalCenter
                         height: theme.controlHeight + 4
                         status: connectivity
+                        themeModel: root.themeModel
+                    }
+                    KeyboardControl {
+                        anchors.verticalCenter: parent.verticalCenter
+                        status: keyboard
                         themeModel: root.themeModel
                     }
                     Flickable {

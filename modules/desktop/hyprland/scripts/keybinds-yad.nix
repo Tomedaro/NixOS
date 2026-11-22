@@ -4,6 +4,7 @@
   browser,
   terminal,
   fileManager,
+  keyboardShortcut,
 }:
 pkgs.writeShellScriptBin "keybinds-yad" ''
   # Curated help for lua/binds.lua; commands remain defined only in the bindings.
@@ -61,7 +62,7 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     "SUPER Q" "Close active window" \
     "ALT F4" "Force kill active window" \
     "SUPER B (Z)" "Choose emoji" \
-    "SUPER ALT N (K)" "Change keyboard layout" \
+    ${lib.escapeShellArg keyboardShortcut} "Next keyboard layout; click the keyboard indicator to choose directly" \
     "SUPER I (U)" "Open the guarded rebuild command" \
     "SUPER ALT G" "Toggle game mode" \
     "SUPER V" "Open clipboard history" \

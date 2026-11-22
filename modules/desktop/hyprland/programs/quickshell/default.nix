@@ -7,6 +7,7 @@
   bar = import ./package.nix {
     inherit lib pkgs clock24h;
     hyprlandPackage = osConfig.programs.hyprland.package;
+    keyboardPolicy = osConfig.workstation.keyboard;
   };
 in {
   _class = "homeManager";

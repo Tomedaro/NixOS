@@ -112,7 +112,6 @@ in {
       xkbLayout = vars.kbdLayout;
       xkbVariant = vars.kbdVariant;
       consoleKeymap = vars.consoleKeymap;
-      capslockAsEscape = vars.capslockAsESC;
     };
   };
 
@@ -142,12 +141,10 @@ in {
             fileManager
             games
             kbdLayout
-            kbdVariant
             shell
             terminal
             waybarTheme
             ;
-          capslockAsEscape = vars.capslockAsESC;
           lockWallpaper = vars.hyprlockWallpaper;
           wallpaper = vars.defaultWallpaper;
         };

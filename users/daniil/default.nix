@@ -31,11 +31,9 @@
       (userSelections)
       bar
       browser
-      capslockAsEscape
       clock24h
       fileManager
       kbdLayout
-      kbdVariant
       lockWallpaper
       terminal
       wallpaper

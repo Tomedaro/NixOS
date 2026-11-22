@@ -35,5 +35,4 @@
   kbdLayout = "us";
   kbdVariant = "colemak_dh_ortho";
   consoleKeymap = "colemak";
-  capslockAsESC = false;
 }

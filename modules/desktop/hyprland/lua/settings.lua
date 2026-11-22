@@ -43,9 +43,6 @@ end)
 
 hl.config({
 	input = {
-		kb_layout = "us, us, ua",
-		kb_variant = "colemak_dh, , ",
-		kb_options = "caps:backspace",
 		repeat_delay = 275,
 		repeat_rate = 35,
 		numlock_by_default = true,
@@ -112,17 +109,3 @@ hl.gesture({
 	action = "workspace",
 })
 
--- Per-device keyboard overrides
-hl.device({
-	name = "at-translated-set-2-keyboard",
-	kb_layout = "us, us, ua",
-	kb_variant = "colemak_dh, , ",
-	kb_options = "caps:backspace",
-})
-
-hl.device({
-	name = "urchin-keyboard",
-	kb_layout = "us, us, ua",
-	kb_variant = "colemak_dh_ortho, , ",
-	kb_options = "caps:backspace",
-})

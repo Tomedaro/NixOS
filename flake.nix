@@ -147,6 +147,7 @@
       pkgs = singularity.pkgs;
       hyprlandPackage = singularity.config.programs.hyprland.package;
       clock24h = singularity.config.workstation.localization.clock24h;
+      keyboardPolicy = singularity.config.workstation.keyboard;
     };
 
     variantsFor = {
@@ -335,6 +336,12 @@
       type = "app";
       program = "${checkVariants}/bin/check-variants";
       meta.description = "Evaluate supported non-baseline workstation variants serially";
+    };
+
+    apps.x86_64-linux.instrument-keyboard = {
+      type = "app";
+      program = lib.getExe instrument.keyboard;
+      meta.description = "Select synchronized keyboard layouts";
     };
 
     apps.x86_64-linux.instrument-preview = {

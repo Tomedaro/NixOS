@@ -1,6 +1,7 @@
 require("monitors")
 require("variables")
 require("settings")
+require("keyboard")
 require("appearance")
 require("layout-plugin")
 require("workspace-layouts")

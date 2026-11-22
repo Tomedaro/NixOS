@@ -1,11 +1,8 @@
 {
   bar,
   browser,
-  capslockAsEscape,
   clock24h,
   fileManager,
-  kbdLayout,
-  kbdVariant,
   terminal,
 }: {
   lib,
@@ -14,7 +11,6 @@
   ...
 }: let
   inherit (lib) getExe;
-  capslockAsESC = capslockAsEscape;
   windowLayouts = pkgs.callPackage ./scripts/window-layouts.nix {
     hyprlandPackage = osConfig.programs.hyprland.package;
   };
@@ -25,9 +21,9 @@
   clipmanager = pkgs.callPackage ./scripts/clipmanager.nix {};
   fileManagerScript = pkgs.callPackage ./scripts/file-manager.nix {inherit terminal;};
   gamemode = pkgs.callPackage ./scripts/gamemode.nix {};
-  keyboardswitch = pkgs.callPackage ./scripts/keyboardswitch.nix {};
   keybinds-yad = pkgs.callPackage ./scripts/keybinds-yad.nix {
     inherit browser terminal fileManager;
+    keyboardShortcut = osConfig.workstation.keyboard.shortcut;
   };
   # keybinds-rofi = pkgs.callPackage ./scripts/keybinds-yad.nix { };
   # mediactrl = pkgs.callPackage ./scripts/mediactrl.nix { };
@@ -40,6 +36,7 @@
   quickshellBar = import ./programs/quickshell/package.nix {
     inherit lib pkgs clock24h;
     hyprlandPackage = osConfig.programs.hyprland.package;
+    keyboardPolicy = osConfig.workstation.keyboard;
   };
   barStart =
     if bar == "quickshell"
@@ -64,7 +61,6 @@ in {
       clipmanager = "${getExe clipmanager}"
       fileManagerScript = "${getExe fileManagerScript}"
       gamemode = "${getExe gamemode}"
-      keyboardswitch = "${getExe keyboardswitch}"
       keybinds_yad = "${getExe keybinds-yad}"
       rofimusic = "${getExe rofimusic}"
       rotate_monitor = "${getExe rotate-monitor}"
@@ -81,9 +77,6 @@ in {
       editor = "code --disable-gpu"
       browser = "${browser}"
       fileManager = "${fileManager}"
-      capslockAsESC = ${lib.boolToString capslockAsESC}
-      kbdLayout = "${kbdLayout}"
-      kbdVariant = "${kbdVariant}"
     '';
   };
 }

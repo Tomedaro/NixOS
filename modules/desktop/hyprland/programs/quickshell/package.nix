@@ -4,6 +4,7 @@
   lib,
   hyprlandPackage,
   clock24h ? true,
+  keyboardPolicy ? import ../../keyboard-policy.nix,
 }: let
   # v0.3.2 omits Audio/Source/Virtual, including EasyEffects microphones.
   # Drop this patch when the pinned upstream classifier handles that class.
@@ -28,6 +29,10 @@
     });
   gpuinfo = pkgs.callPackage ../../scripts/gpuinfo.nix {};
   arrange = pkgs.callPackage ../../scripts/window-layouts.nix {inherit hyprlandPackage;};
+  keyboard = pkgs.callPackage ../../scripts/keyboard.nix {
+    inherit hyprlandPackage;
+    policy = keyboardPolicy;
+  };
   plugin = import ../../hyprtrizone.nix {inherit pkgs lib hyprlandPackage;};
   layoutPlugin = pkgs.writeText "instrument-layout-plugin.lua" (import ../../layout-plugin.nix {inherit lib plugin;});
   systemStatus = pkgs.writeShellScriptBin "instrument-system-status" ''
@@ -63,6 +68,7 @@
       gpuinfo
       arrange
       systemStatus
+      keyboard
     ]}:$PATH
     # Native tray menus use QWidget palettes; QML colors do not affect them.
     export QT_QPA_PLATFORMTHEME=gtk3
@@ -103,5 +109,5 @@
     workspaceLayouts = ../../lua/workspace-layouts.lua;
   };
 in {
-  inherit configDirectory configPath launcher toggle quickshell preview check arrange trial plugin layoutPlugin layoutTrial;
+  inherit configDirectory configPath launcher toggle quickshell preview check arrange trial plugin layoutPlugin layoutTrial keyboard;
 }

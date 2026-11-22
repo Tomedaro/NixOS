@@ -93,12 +93,9 @@ in {
         {
           bar,
           browser,
-          capslockAsEscape,
           choices,
           clock24h,
           fileManager,
-          kbdLayout,
-          kbdVariant,
           lockWallpaper,
           terminal,
           wallpaper,
@@ -109,12 +106,9 @@ in {
             inherit
               bar
               browser
-              capslockAsEscape
               choices
               clock24h
               fileManager
-              kbdLayout
-              kbdVariant
               lockWallpaper
               terminal
               wallpaper

@@ -1,6 +1,13 @@
-{clock24h}: {pkgs, ...}: let
+{clock24h}: {
+  pkgs,
+  osConfig,
+  ...
+}: let
   gpuinfo = pkgs.callPackage ../../scripts/gpuinfo.nix {};
-  keyboardswitch = pkgs.callPackage ../../scripts/keyboardswitch.nix {};
+  keyboard = pkgs.callPackage ../../scripts/keyboard.nix {
+    hyprlandPackage = osConfig.programs.hyprland.package;
+    policy = osConfig.workstation.keyboard;
+  };
   waybarcava = pkgs.callPackage ../../scripts/waybarcava.nix {};
 in {
   _class = "homeManager";
@@ -147,7 +154,7 @@ in {
         };
         "hyprland/language" = {
           format = "{short}"; # can use {short} and {variant}
-          on-click = "${keyboardswitch}/bin/keyboardswitch";
+          on-click = "${keyboard}/bin/instrument-keyboard next";
         };
         "hyprland/workspaces" = {
           # Hyprland owns persistence. Waybar renders only real compositor workspaces.

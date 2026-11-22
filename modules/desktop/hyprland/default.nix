@@ -1,12 +1,9 @@
 {
   bar,
   browser,
-  capslockAsEscape,
   choices,
   clock24h,
   fileManager,
-  kbdLayout,
-  kbdVariant,
   lockWallpaper,
   terminal,
   wallpaper,
@@ -36,15 +33,13 @@ in {
   imports =
     [
       ../../themes/Gruvbox
+      ./keyboard.nix
       (import ./variables.nix {
         inherit
           bar
           browser
-          capslockAsEscape
           clock24h
           fileManager
-          kbdLayout
-          kbdVariant
           terminal
           ;
       })
