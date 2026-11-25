@@ -1,12 +1,20 @@
 # hyprwhspr dictation
 
-## Prepared, not activated
+## Activated — 2026-11-26
+
+The user approved live activation of the already-built system `/nix/store/73h13cssx4y40rqbsrw7i4nvf84xn7c7-nixos-system-Singularity-26.11.20261121.2786a2a`. Its `switch-to-configuration switch` completed with exit 0; `/run/current-system` resolves to that closure. Home Manager is active with result `success` and exit status 0.
+
+The JSON and user service are now Home Manager symlinks. Hyprland's configuration-only reload succeeded with no configuration errors; the live compositor registered exactly one non-repeating Super+C toggle and Super+Ctrl+C cancel, with the editor and colour picker on their moved chords. The managed service is running, recording status is Idle, and the local Qwen sidecar returned HTTP 200 with `{"status":"ok"}`. Login autostart remains off; the custom dictation controller is not running.
+
+The obsolete imperative hyprwhspr profile entry was removed; the other two profile packages were retained. Manual JSON/service files, previous Hyprland links, profile inventory and previous system path are backed up outside Git at `/home/daniil/.local/state/hyprwhspr-cutover.ohZRk2IH`. No microphone recording, text insertion or reboot was performed by this activation. Physical shortcut operation and recognition accuracy were not retested.
+
+## Declarative configuration
 
 The declarative configuration is in `users/daniil/hyprwhspr.nix`, imported by Daniil's own Home Manager constructor. `modules/programs/hyprwhspr/default.nix` owns the package, JSON, user service and compositor bindings. No shared Home Manager modules are used. The host supplies the selected Hyprland package; the service and package wrapper use that client.
 
 Upstream v1.57.0 is pinned to `9ba73fd35e312ba1a486fba8f2ee409a7ed6adec` through the `hyprwhspr` flake input, retaining its own Qwen/Python dependency cohort. `pkgs/hyprwhspr` selects the Qwen package, requires wtype >= 0.5, and preserves the tested sensitive-clipboard and layout-safe-paste patches. Existing root dependency graphs were preserved when adding the input; Nix renumbered some internal lock nodes.
 
-Nothing was activated, installed into a profile, enabled at login, restarted or recorded by this declarative preparation. Existing manual configuration, profile packages and rollback artifacts remain in place.
+Initial declarative preparation did not activate, install into a profile, enable at login, restart or record. The subsequent approved live cutover is recorded above; existing rollback artifacts and model state remain available.
 
 ## Selected controls
 
