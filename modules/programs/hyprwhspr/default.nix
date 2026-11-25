@@ -1,4 +1,7 @@
-{package, hyprlandPackage}: {
+{
+  package,
+  hyprlandPackage,
+}: {
   config,
   lib,
   pkgs,
@@ -47,7 +50,9 @@ in {
         message = "programs.hyprwhspr requires external_bindings = true for declarative Hyprland bindings.";
       }
       {
-        assertion = builtins.isString cfg.settings.primary_shortcut && builtins.isString cfg.settings.cancel_shortcut
+        assertion =
+          builtins.isString cfg.settings.primary_shortcut
+          && builtins.isString cfg.settings.cancel_shortcut
           && normalizeShortcut cfg.settings.primary_shortcut != normalizeShortcut cfg.settings.cancel_shortcut;
         message = "programs.hyprwhspr primary_shortcut and cancel_shortcut must be distinct strings.";
       }

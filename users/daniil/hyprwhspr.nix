@@ -1,4 +1,7 @@
-{hyprlandPackage, hyprwhsprPackage}: {
+{
+  hyprlandPackage,
+  hyprwhsprPackage,
+}: {
   _class = "homeManager";
   imports = [
     (import ../../modules/programs/hyprwhspr {
