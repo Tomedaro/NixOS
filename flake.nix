@@ -7,6 +7,8 @@
     # Match the compositor's upstream dependency cohort; verify a real boot
     # before promoting this isolated update candidate to known-good.
     hyprland.inputs.nixpkgs.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
+    # Keep the tested Qwen/Python sidecar cohort pinned with upstream.
+    hyprwhspr.url = "github:goodroot/hyprwhspr/9ba73fd35e312ba1a486fba8f2ee409a7ed6adec";
     waybar = {
       url = "github:Alexays/Waybar";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -301,6 +303,9 @@
     templates = templates;
     overlays = repoOverlays;
     formatter = forAllToolSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
+
+    packages.x86_64-linux.hyprwhspr =
+      singularity.config.home-manager.users.${singularity.config.workstation.user.name}.programs.hyprwhspr.package;
 
     nixosConfigurations = {
       Singularity = singularity;

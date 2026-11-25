@@ -93,29 +93,31 @@ editors/desktops are tests, not additional hosts.
 Apply configuration changes:
 
 - **Keyboard shortcut:** `Super + U`
-- **rebuild script:** `rebuild`
-- **Safe next-boot staging:** `bash scripts/singularity-rebuild.sh --boot`
-- **Prebuilt candidate:** `bash scripts/singularity-rebuild.sh --stage-existing /nix/store/<exact-system-closure>`
-- **Do not** use `nixos-rebuild switch` or `nh os switch` for routine
-  changes to the live Hyprland session.
+- **Terminal:** `rebuild`
+- **Bootstrap from source:** `bash ~/NixOS/scripts/singularity-rebuild.sh`
+
+These build and switch the system live with NH. The installed command changes
+only after activating a generation containing the new package. See the
+[Singularity updates guide](../docs/singularity-safe-updates.md) for details.
+
+To update all floating inputs and switch in one operation, press
+`Super + Shift + U` or run `sysup`. Select
+specific inputs with positional names, e.g. `sysup nixpkgs home-manager`.
+The lockfile is backed up before updating and is not automatically restored
+on failure; source-pinned inputs remain pinned. No clean Git tree is required.
 
 For this machine, use `Singularity`. When additional real hosts are registered, use their canonical configuration names.
 
 ### Rollbacks
 
-List generations:
+Switch to the previous system generation with:
 
 ```bash
-list-gens
+sudo nixos-rebuild switch --rollback
 ```
 
-Rollback to generation N:
-
-```bash
-rollback N
-```
-
-Replace `N` with the generation number (e.g., `69`).
+Alternatively, select a previous working generation in the boot menu. Preserve
+previous generations; rollback does not revert source or mutable application data.
 
 ### LearnHarness
 

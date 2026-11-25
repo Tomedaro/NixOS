@@ -2,6 +2,8 @@
   bzmenuPackage,
   choices,
   devShellsPath,
+  hyprlandPackage,
+  hyprwhsprPackage,
   nixpkgsSource,
   nixvimPackages,
   nvchadModule,
@@ -67,6 +69,11 @@ in {
       (shellChoice.homeModule homeModuleArgs)
       (desktopChoice.homeModule homeModuleArgs)
     ]
+    ++ (
+      if userSelections.desktop == "hyprland"
+      then [(import ./hyprwhspr.nix {inherit hyprlandPackage hyprwhsprPackage;})]
+      else []
+    )
     ++ (
       if userSelections.games
       then [../../modules/programs/games/mangohud.nix]

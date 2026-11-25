@@ -1,0 +1,11 @@
+--- a/lib/src/text_injector.py
++++ b/lib/src/text_injector.py
+@@ -1321,7 +1321,7 @@
+         """Try the Wayland clipboard writer and retain a useful failure detail."""
+         if self._is_x11_session() or not shutil.which("wl-copy"):
+             return False, None
+-        command = ["wl-copy"]
++        command = ["wl-copy", "--sensitive"]
+         if mime_type and mime_type not in _PLAIN_TEXT_TYPES:
+             command += ["--type", mime_type]
+         else:

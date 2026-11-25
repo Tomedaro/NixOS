@@ -96,8 +96,6 @@
       # Nixos
       list-gens = "nixos-rebuild list-generations";
       find-store-path = ''function { nix-shell -p $1 --command "nix eval -f \"<nixpkgs>\" --raw $1" }'';
-      update-input = "nix flake update $@";
-      sysup = "bash ~/NixOS/scripts/singularity-update.sh";
 
       # Directory Shortcuts.
       dots = "cd ~/NixOS/";

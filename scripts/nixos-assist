@@ -403,7 +403,7 @@ bundle_run() {
   (
     set -Eeuo pipefail
     cd "$root"
-    lock_path=$(git rev-parse --git-path singularity-maintenance.lock)
+    lock_path="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nixos-rebuild.lock"
     exec 9>"$lock_path"
     flock -n 9 || die 'another Singularity maintenance operation is running'
 

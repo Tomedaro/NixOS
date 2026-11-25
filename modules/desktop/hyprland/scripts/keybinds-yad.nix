@@ -24,6 +24,9 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     --column=Action: \
     "SUPER Return / T" "Launch terminal ($terminal)" \
     "SUPER E" "Launch file manager ($file_manager)" \
+    "SUPER ALT C" "Launch editor" \
+    "SUPER C" "Start / stop dictation (hyprwhspr service must be running)" \
+    "SUPER CTRL C" "Cancel dictation" \
     "SUPER F" "Launch browser ($browser)" \
     "SUPER SHIFT S" "Launch Spotify" \
     "CTRL ALT Delete" "Open system monitor" \
@@ -32,7 +35,7 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     "SUPER SHIFT T" "Choose tmux session" \
     "SUPER G" "Launch game menu" \
     "SUPER F9 / F10" "Enable / disable night mode" \
-    "SUPER CTRL C" "Pick and copy a color" \
+    "SUPER CTRL SHIFT C" "Pick and copy a color" \
     "SUPER + left-drag" "Move window; align near edges" \
     "SUPER + right-drag" "Resize window" \
     "SUPER R" "Arrange workspace: centered / Dwindle, zones, main and pair eligibility; floating presets" \

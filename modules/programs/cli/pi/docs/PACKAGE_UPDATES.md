@@ -14,7 +14,7 @@ Pinned packages make normal rebuilds and bootstraps reproducible. Do not switch 
 2. Check the current version in `~/.pi/agent/npm/package-lock.json` or with intentional npm metadata lookup: `PI_COMPAT_ONLINE=1 pi-compat-check`.
 3. Read the package changelog/source for the new version.
 4. Edit `modules/programs/cli/pi/settings/global.json`.
-5. Run `sudo nixos-rebuild test --flake /home/daniil/NixOS#Singularity`.
+5. Run `rebuild` to build and switch the updated system live.
 6. Run `pi-bootstrap`.
 7. Run `pi-compat-check`, `pi-doctor`, and `pi-drift-check`.
 8. Run `pi update --extensions` only when you intentionally want Pi to install/update the pinned resources.
@@ -53,10 +53,10 @@ When updating any Pi extension or package pin:
    - Source/runtime drift after activation (via `pi-admin drift`)
 
 5. **Activate and confirm.**
-   - `bash scripts/singularity-rebuild.sh --full --boot`
-   - Reboot into the staged generation and verify graphics/networking
-   - Re-run validation and confirm `pi-admin drift` is clean
-   - Mark the verified running generation good: `rebuild --mark-good`
+   - Run `rebuild` to build and switch live; see
+     [Singularity updates](../../../../../docs/singularity-safe-updates.md).
+   - Verify relevant session behavior; reboot if the kernel notice indicates it.
+   - Re-run validation and confirm `pi-admin drift` is clean.
 
 > For future lockfile/offline work: this belongs to P6C6 or later, not the normal package update flow.
 

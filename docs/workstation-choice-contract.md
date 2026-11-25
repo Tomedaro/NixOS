@@ -101,8 +101,8 @@ nix run .#check-variants
 
 The app starts a fresh `nix eval` process for each selected variant so evaluator
 memory is released between configurations. `--list` shows the matrix, and individual
-names can be supplied when a change affects only one integration. `rebuild --full`
-runs the complete serial matrix in addition to the normal flake checks.
+names can be supplied when a change affects only one integration. Run this
+matrix separately when needed; routine `rebuild` does not run it.
 
 Automatic CI also runs this exact serial matrix after evaluating every real
 `nixosConfigurations` host. It does not promote variants into hosts or build

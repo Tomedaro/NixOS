@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -70,10 +71,6 @@ in {
       ../../modules/programs/games/geforce-now
     ];
 
-  # Keep automatic garbage collection off during the staged hardening rollout.
-  # A single retention policy will be reintroduced after rollback is proven.
-  programs.nh.clean.enable = lib.mkForce false;
-
   workstation = {
     user.name = vars.username;
     desktop = {
@@ -122,6 +119,11 @@ in {
       (import ../../users/daniil {
         bzmenuPackage = inputs.bzmenu.packages.${pkgs.stdenv.hostPlatform.system}.default;
         inherit choices;
+        hyprlandPackage = config.programs.hyprland.package;
+        hyprwhsprPackage = pkgs.callPackage ../../pkgs/hyprwhspr {
+          upstreamPackage = inputs.hyprwhspr.packages.${pkgs.stdenv.hostPlatform.system}.hyprwhspr-qwen;
+          hyprlandPackage = config.programs.hyprland.package;
+        };
         devShellsPath = "${self}/dev-shells";
         nixpkgsSource = inputs.nixpkgs;
         nixvimPackages = inputs.nixvim.packages;

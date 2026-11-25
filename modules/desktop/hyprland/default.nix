@@ -70,7 +70,7 @@ in {
   };
 
   xdg.configFile = {
-    "hypr/hyprland.lua".source = ./lua/hyprland.lua;
+    "hypr/hyprland.lua".text = builtins.readFile ./lua/hyprland.lua;
     "hypr/monitors.lua".source = ./lua/monitors.lua;
     "hypr/settings.lua".source = ./lua/settings.lua;
     "hypr/animations.lua".source = ./lua/animations.lua;

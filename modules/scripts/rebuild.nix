@@ -1,15 +1,23 @@
 {
   nixosConfigurationName,
+  config,
   pkgs,
   ...
-}:
-# Keep the substantive script in a normal .sh file. Both CI and local preflight
-# can run `bash -n` on it without first evaluating a generated Nix expression.
-pkgs.writeShellScriptBin "rebuild" ''
-  export SINGULARITY_HOST=${pkgs.lib.escapeShellArg nixosConfigurationName}
-  export SINGULARITY_GIT=${pkgs.git}/bin/git
-  export SINGULARITY_NIX=${pkgs.nix}/bin/nix
-  export SINGULARITY_NIX_ENV=${pkgs.nix}/bin/nix-env
-  export SINGULARITY_ALEJANDRA=${pkgs.alejandra}/bin/alejandra
-  exec ${pkgs.bash}/bin/bash ${../../scripts/singularity-rebuild.sh} "$@"
-''
+}: let
+  entrypoint = name: args:
+    pkgs.writeShellScriptBin name ''
+      export REBUILD_HOST=${pkgs.lib.escapeShellArg nixosConfigurationName}
+      export REBUILD_USER=${pkgs.lib.escapeShellArg config.workstation.user.name}
+      export REBUILD_FLAKE=${pkgs.lib.escapeShellArg config.programs.nh.flake}
+      export PATH=${pkgs.lib.makeBinPath [config.programs.nh.package pkgs.util-linux pkgs.systemd pkgs.coreutils]}:$PATH
+      exec ${pkgs.bash}/bin/bash ${../../scripts/singularity-rebuild.sh} ${pkgs.lib.escapeShellArgs args} "$@"
+    '';
+in
+  pkgs.symlinkJoin {
+    name = "nixos-maintenance";
+    paths = [
+      (entrypoint "rebuild" [])
+      (entrypoint "sysup" ["--update"])
+    ];
+    meta.mainProgram = "rebuild";
+  }

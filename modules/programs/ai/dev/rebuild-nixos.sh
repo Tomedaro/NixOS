@@ -1,27 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-REPO_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
+REPO_ROOT="$HOME/NixOS"
 cd "$REPO_ROOT"
 
 export GIT_PAGER=cat
 export PAGER=cat
 export NO_COLOR=1
 
-ALLOW_DIRTY=0
-for arg in "$@"; do
-  case "$arg" in
-    --allow-dirty)
-      ALLOW_DIRTY=1
-      ;;
-    *)
-      echo "Unknown argument: $arg" >&2
-      echo "Usage: $0 [--allow-dirty]" >&2
-      exit 2
-      ;;
-  esac
-done
+if (($#)); then
+  echo "Usage: $0" >&2
+  exit 2
+fi
 
 LOG="${AI_DEV_LOG:-/tmp/ai-rebuild-nixos-$(date +%Y%m%d-%H%M%S).txt}"
 mkdir -p "$(dirname "$LOG")"
@@ -53,32 +43,10 @@ echo
 echo "===== git status before rebuild ====="
 git status --short
 
-if [ "$ALLOW_DIRTY" != "1" ] && [ -n "$(git status --short)" ]; then
-  echo
-  echo "Refusing to rebuild from a dirty tree."
-  echo "Commit changes first, or rerun with --allow-dirty for an explicit development rebuild."
-  exit 1
-fi
 
 echo
-echo "===== available flake nixos configurations ====="
-nix eval --json "$REPO_ROOT#nixosConfigurations" --apply 'builtins.attrNames' || true
-
-echo
-HOST="${NIXOS_HOST:-$(hostname)}"
-echo "===== rebuild $HOST ====="
-# Never live-switch the Hyprland/graphics stack from an AI helper.
-# This uses the same validation, next-boot confirmation and GC safeguards
-# as the human-facing rebuild command.
-if [[ "$HOST" != Singularity ]]; then
-  echo "Unexpected host '$HOST'; only Singularity is supported here." >&2
-  exit 1
-fi
-bash "$REPO_ROOT/scripts/singularity-rebuild.sh" --boot
-
-echo
-echo "===== next-boot staging only; no AI services restarted ====="
-echo "After reboot, inspect/restart phone-bridge.service if needed."
+echo "===== rebuilding and activating Singularity ====="
+bash "$REPO_ROOT/scripts/singularity-rebuild.sh"
 
 echo
 echo "===== phone bridge status ====="
