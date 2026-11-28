@@ -123,6 +123,13 @@
       installation_mode = "force_installed";
       install_url = "https://github.com/mkaply/queryamoid/releases/download/v0.2/query_amo_addon_id-0.2-fx.xpi";
     };
+    # ActivityWatch browser watcher (Perseverance AI observation); reports
+    # the active tab to the local aw-server only. Not enabled in private windows.
+    "{ef87d84c-2127-493f-b952-5b4e744245bc}" = {
+      private_browsing = false;
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/aw-watcher-web/latest.xpi";
+    };
   };
   "3rdparty".Extensions = {
     "addon@darkreader.org" = {

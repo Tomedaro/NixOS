@@ -57,6 +57,7 @@ in {
       ../../modules/programs/cli/btop
       ../../modules/programs/media/obs-studio
       ../../modules/programs/media/mpv
+      ../../modules/services/activitywatch
       (import ../../modules/programs/media/spicetify {
         inherit spicetifyModule spicetifyPackages;
       })
