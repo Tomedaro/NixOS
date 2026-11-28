@@ -96,6 +96,9 @@ hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("youtube-music"))
 hl.bind("CONTROL + ALT + DELETE", hl.dsp.exec_cmd(term .. " -e btop")) -- System Monitor
 hl.bind("CONTROL + ALT + M", hl.dsp.exec_cmd(term .. ' --class "microfetch" --hold -e microfetch')) -- System Fetch
 hl.bind(mainMod .. " + CTRL + SHIFT + C", hl.dsp.exec_cmd("hyprpicker --autocopy --format=hex")) -- Colour Picker
+-- Perseverance AI planning conversation (floating, centered; see rules.lua). Keeps the window open on failure.
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd(term .. ' --class "perseverance-plan" --title "Perseverance" -e sh -c '
+	.. [['nix run "$HOME/perseverance-ai" || { printf "\nPress Enter to close."; read -r _; }']]))
 
 -- Window manager
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(launcher .. " drun")) -- launch desktop applications

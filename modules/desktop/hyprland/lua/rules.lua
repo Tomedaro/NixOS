@@ -164,6 +164,12 @@ hl.window_rule({
 	size = "802 261",
 })
 hl.window_rule({
+	match = { class = "^(perseverance-plan)$" },
+	float = true,
+	center = true,
+	size = "1100 750",
+})
+hl.window_rule({
 	match = { class = "^(eog)$" },
 	float = true,
 })
