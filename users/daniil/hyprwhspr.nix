@@ -12,7 +12,7 @@
 
   programs.hyprwhspr = {
     enable = true;
-    autostart = false;
+    autostart = true;
     settings = {
       transcription_backend = "qwen3-asr";
       qwen3_asr_model = "0.6b-q8_0";

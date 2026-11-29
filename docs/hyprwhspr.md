@@ -4,9 +4,13 @@
 
 The user approved live activation of the already-built system `/nix/store/73h13cssx4y40rqbsrw7i4nvf84xn7c7-nixos-system-Singularity-26.11.20261121.2786a2a`. Its `switch-to-configuration switch` completed with exit 0; `/run/current-system` resolves to that closure. Home Manager is active with result `success` and exit status 0.
 
-The JSON and user service are now Home Manager symlinks. Hyprland's configuration-only reload succeeded with no configuration errors; the live compositor registered exactly one non-repeating Super+C toggle and Super+Ctrl+C cancel, with the editor and colour picker on their moved chords. The managed service is running, recording status is Idle, and the local Qwen sidecar returned HTTP 200 with `{"status":"ok"}`. Login autostart remains off; the custom dictation controller is not running.
+The JSON and user service are now Home Manager symlinks. Hyprland's configuration-only reload succeeded with no configuration errors; the live compositor registered exactly one non-repeating Super+C toggle and Super+Ctrl+C cancel, with the editor and colour picker on their moved chords. The managed service was running, recording status was Idle, and the local Qwen sidecar returned HTTP 200 with `{"status":"ok"}`. Login autostart was off at cutover; the custom dictation controller was not running.
 
 The obsolete imperative hyprwhspr profile entry was removed; the other two profile packages were retained. Manual JSON/service files, previous Hyprland links, profile inventory and previous system path are backed up outside Git at `/home/daniil/.local/state/hyprwhspr-cutover.ohZRk2IH`. No microphone recording, text insertion or reboot was performed by this activation. Physical shortcut operation and recognition accuracy were not retested.
+
+### Startup update — 2026-11-27
+
+At the user's request, `users/daniil/hyprwhspr.nix` now sets `autostart = true`. The equivalent `graphical-session.target` dependency was enabled immediately with `systemctl --user add-wants graphical-session.target hyprwhspr.service`, and the service was started. Verification reported enabled, active/running, present under the graphical-session dependencies, and Idle. No full system rebuild, recording or reboot was performed; the next declarative activation will own the same startup policy.
 
 ## Declarative configuration
 
@@ -42,7 +46,7 @@ hyprwhspr record cancel
 hyprwhspr record clear-last
 ```
 
-`autostart = false` is the default. Change that option declaratively only if login startup is wanted; do not separately enable the unit imperatively.
+The reusable module defaults to `autostart = false`; Daniil's configuration explicitly sets it to `true` for graphical-session startup. Change the Nix option for future policy changes. The immediate live enablement above bridges the already-installed unit to the next declarative activation.
 
 Clipboard paste and restoration remain upstream behavior. Sensitive clipboard writes are excluded only by cooperating history tools. Focused-window convenience does not guarantee field identity or clipboard secrecy. Compatibility evidence remains the earlier Firefox live insertion and Zen paste check; this change does not newly qualify Telegram, Anki, Kitty/Neovim, physical cancellation or suspend/resume.
 

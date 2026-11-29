@@ -78,6 +78,9 @@ in {
       enable_audio_bell = false;
       mouse_hide_wait = 60;
       update_check_interval = 0;
+      # Hyprland tiles windows; a remembered "maximized" state makes every new
+      # kitty request maximize and cover the tiled layout until moved.
+      remember_window_size = "no";
 
       # Tabs
       tab_title_template = " {index}: {title} ";
