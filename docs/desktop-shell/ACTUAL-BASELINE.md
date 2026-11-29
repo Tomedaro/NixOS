@@ -9,6 +9,12 @@ This document describes the source contract and dated runtime observations. Depl
 - The shared Instrument values in `modules/themes/instrument.nix` feed Quickshell and application-specific adapters. The pinned Hyprland compositor, matching portal and Intel Mesa cohort remain coupled; see `modules/desktop/hyprland/system.nix`. Browser profile adoption remains separate; see [browser ownership](../browser-ownership.md).
 - A build, a retained closure, a boot selection and an active generation are different things. A GC root is not proof of a bootable entry or tested recovery. Preserve previous working generations and follow the current safe-updates procedure for live switching and rollback.
 
+The Instrument bar's CAVA monitor is configured as a passive PipeWire client
+stream: it follows playback without keeping an idle Bluetooth output active.
+Home Manager will own `pipewire/client.conf.d/90-cava-passive.conf` after the
+next switch; restarting the bar's CAVA process applies changes. This does not
+control headset multipoint policy or release streams held active by other apps.
+
 The current source binds `Super+Shift+U` to
 `sysup`, which updates floating inputs and switches live in one operation;
 positional input names select a subset. It backs up an existing lockfile before
