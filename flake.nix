@@ -71,6 +71,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Desktop: Anthropic's .deb plus the Extra patch layer. Consumed as
+    # a plain source pin; see docs/claude-desktop.md before updating.
+    claude-desktop-extra = {
+      url = "github:patrickjaja/claude-desktop-extra";
+      flake = false;
+    };
+
     # Personal inputs
     yt-x = {
       url = "github:Benexl/yt-x";

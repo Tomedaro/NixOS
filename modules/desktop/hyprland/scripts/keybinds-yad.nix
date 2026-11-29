@@ -28,6 +28,8 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     "SUPER ALT C" "Launch editor" \
     "SUPER C" "Start / stop dictation (hyprwhspr service must be running)" \
     "SUPER CTRL C" "Cancel dictation" \
+    "SUPER SHIFT C" "Focus Claude Desktop (start or raise it if hidden)" \
+    "CTRL ALT SPACE" "Toggle Claude Quick Entry" \
     "SUPER F" "Launch browser ($browser)" \
     "SUPER SHIFT S" "Launch Spotify" \
     "CTRL ALT Delete" "Open system monitor" \

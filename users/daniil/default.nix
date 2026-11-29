@@ -1,5 +1,7 @@
 {
   bzmenuPackage,
+  claudeDesktopExtraSource,
+  claudeDesktopOfficialPackage,
   choices,
   devShellsPath,
   hyprlandPackage,
@@ -48,6 +50,11 @@ in {
   imports =
     [
       (import ./packages.nix {inherit bzmenuPackage ytXPackage;})
+      (import ./claude-desktop.nix {
+        extraSource = claudeDesktopExtraSource;
+        officialPackage = claudeDesktopOfficialPackage;
+        hyprland = userSelections.desktop == "hyprland";
+      })
       ../../modules/programs/media/discord
       ../../modules/programs/cli/starship
       ../../modules/programs/cli/tmux

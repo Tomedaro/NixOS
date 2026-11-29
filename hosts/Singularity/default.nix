@@ -54,6 +54,7 @@ in {
       selectedDesktop.module
 
       ../../modules/programs/cli/omp
+      ../../modules/programs/claude-desktop/system.nix
       ../../modules/programs/misc/tlp
       ../../modules/programs/misc/thunar
       ../../modules/programs/misc/virt-manager
@@ -118,6 +119,8 @@ in {
     imports = [
       (import ../../users/daniil {
         bzmenuPackage = inputs.bzmenu.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        claudeDesktopExtraSource = inputs.claude-desktop-extra;
+        claudeDesktopOfficialPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop;
         inherit choices;
         hyprlandPackage = config.programs.hyprland.package;
         hyprwhsprPackage = pkgs.callPackage ../../pkgs/hyprwhspr {

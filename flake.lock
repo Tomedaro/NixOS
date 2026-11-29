@@ -103,6 +103,22 @@
         "type": "github"
       }
     },
+    "claude-desktop-extra": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795629401,
+        "narHash": "sha256-iepcux/nlZaM3RliqctE3YW+16AFhfvHgkwrlf/k7gA=",
+        "owner": "patrickjaja",
+        "repo": "claude-desktop-extra",
+        "rev": "e9114e967ca76bb8bdec8aa6acc33ad197bbc446",
+        "type": "github"
+      },
+      "original": {
+        "owner": "patrickjaja",
+        "repo": "claude-desktop-extra",
+        "type": "github"
+      }
+    },
     "devshell": {
       "inputs": {
         "nixpkgs": [
@@ -1016,6 +1032,7 @@
       "inputs": {
         "betterfox": "betterfox",
         "bzmenu": "bzmenu",
+        "claude-desktop-extra": "claude-desktop-extra",
         "home-manager": "home-manager",
         "hyprland": "hyprland",
         "hyprwhspr": "hyprwhspr",
