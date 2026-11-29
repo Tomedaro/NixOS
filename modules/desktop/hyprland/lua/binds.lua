@@ -88,6 +88,7 @@ hl.bind(mainMod .. " + CTRL + mouse_up", hl.dsp.exec_cmd(zoom .. " out")) -- zoo
 -- Applications/Programs
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(term))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(term))
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(term .. ' --directory "$HOME/Projects/ai-workstation" --title "OMP" -e /run/current-system/sw/bin/omp'))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManagerScript .. " " .. fileManager))
 hl.bind(mainMod .. " + ALT + C", hl.dsp.exec_cmd(editor))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(browser))
