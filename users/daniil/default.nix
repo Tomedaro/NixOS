@@ -1,5 +1,6 @@
 {
   bzmenuPackage,
+  chatgptDesktopPackage,
   claudeDesktopExtraSource,
   claudeDesktopOfficialPackage,
   choices,
@@ -50,6 +51,10 @@ in {
   imports =
     [
       (import ./packages.nix {inherit bzmenuPackage ytXPackage;})
+      (import ./chatgpt-desktop.nix {
+        officialPackage = chatgptDesktopPackage;
+        hyprland = userSelections.desktop == "hyprland";
+      })
       (import ./claude-desktop.nix {
         extraSource = claudeDesktopExtraSource;
         officialPackage = claudeDesktopOfficialPackage;

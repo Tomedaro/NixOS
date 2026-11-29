@@ -119,6 +119,7 @@ in {
     imports = [
       (import ../../users/daniil {
         bzmenuPackage = inputs.bzmenu.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        chatgptDesktopPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.chatgpt;
         claudeDesktopExtraSource = inputs.claude-desktop-extra;
         claudeDesktopOfficialPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop;
         inherit choices;
