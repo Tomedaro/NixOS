@@ -70,6 +70,7 @@ in {
       ../../modules/programs/media/obs-studio
       ../../modules/programs/media/mpv
       ../../modules/services/activitywatch
+      ../../modules/services/perseverance
       (import ../../modules/programs/media/spicetify {
         inherit spicetifyModule spicetifyPackages;
       })
