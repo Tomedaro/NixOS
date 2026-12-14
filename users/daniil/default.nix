@@ -10,6 +10,7 @@
   nixpkgsSource,
   nixvimPackages,
   nvchadModule,
+  perseverancePlanPackage,
   spicetifyModule,
   spicetifyPackages,
   thunderbirdTheme,
@@ -70,7 +71,9 @@ in {
       ../../modules/programs/media/obs-studio
       ../../modules/programs/media/mpv
       ../../modules/services/activitywatch
-      ../../modules/services/perseverance
+      (import ../../modules/services/perseverance {
+        planPackage = perseverancePlanPackage;
+      })
       (import ../../modules/programs/media/spicetify {
         inherit spicetifyModule spicetifyPackages;
       })

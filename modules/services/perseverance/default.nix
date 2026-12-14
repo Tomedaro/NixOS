@@ -1,21 +1,25 @@
 # Perseverance AI planning: one launcher shared by the Super+I hotkey and the
-# morning/evening reminders. The planner itself lives in ~/perseverance-ai and
-# is run with `nix run`, so its updates do not need a NixOS rebuild.
+# morning/evening reminders. The planner is a pinned package (flake input
+# `perseverance-ai`), so launching never evaluates, downloads or builds
+# anything and works offline; the system generation keeps it from being
+# garbage-collected. Updating it needs a lock update and a rebuild.
 # Reminders are deterministic (no model call) and are skipped when a planning
 # session already happened in that part of the day.
-{pkgs, ...}: let
+{planPackage}: {pkgs, ...}: let
+  plan = "${planPackage}/bin/perseverance-plan";
   open = pkgs.writeShellScriptBin "perseverance-open" ''
     exec kitty --class perseverance-plan --title Perseverance -e sh -c \
-      'nix run "$HOME/perseverance-ai" || { printf "\nPress Enter to close."; read -r _; }'
+      '${plan} || { printf "\nPress Enter to close."; read -r _; }'
   '';
   reminder = kind: time: {
     services."perseverance-remind-${kind}" = {
       Unit.Description = "Perseverance ${kind} planning reminder";
       Service = {
         Type = "oneshot";
-        # nix, kitty and the session's notification daemon come from the user profile.
+        # kitty and the session's notification daemon come from the user profile.
         Environment = "PATH=${open}/bin:/run/current-system/sw/bin:/etc/profiles/per-user/%u/bin";
-        ExecStart = "/run/current-system/sw/bin/nix run %h/perseverance-ai -- --remind ${kind} --open perseverance-open";
+        ExecStart = "${plan} --remind ${kind} --open perseverance-open";
+        # The notification waits up to 60 minutes for a click.
         TimeoutStartSec = "75min";
       };
     };
@@ -32,7 +36,7 @@
   morning = reminder "morning" "*-*-* 09:00:00";
   evening = reminder "evening" "*-*-* 19:00:00";
 in {
-  home.packages = [open];
+  home.packages = [open planPackage];
   systemd.user.services = morning.services // evening.services;
   systemd.user.timers = morning.timers // evening.timers;
 }

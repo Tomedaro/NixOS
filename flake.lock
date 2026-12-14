@@ -921,6 +921,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_8": {
+      "locked": {
+        "lastModified": 1793876309,
+        "narHash": "sha256-Wojg9lIH/hDH91iDVH2/EPw8oDSpxjxhXONbU1yf4Zg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f9a75f41be3a74eab55d3a7679d34ad6cc0da977",
+        "type": "github"
+      }
+    },
     "nixvim": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -1006,6 +1022,24 @@
         "type": "github"
       }
     },
+    "perseverance-ai": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_8"
+      },
+      "locked": {
+        "lastModified": 1796244272,
+        "narHash": "sha256-oa/RhST+99SdtUpugBjWqU9+rNzQbe1K/FfEajammWI=",
+        "ref": "refs/heads/refactor/task-initiation-boundaries",
+        "rev": "1ebd199a84903f8e95ba7c3b454e60a87fd762a3",
+        "revCount": 216,
+        "type": "git",
+        "url": "file:///home/daniil/perseverance-ai"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///home/daniil/perseverance-ai"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -1043,6 +1077,7 @@
         "nixpkgs": "nixpkgs_5",
         "nixvim": "nixvim",
         "nvchad4nix": "nvchad4nix",
+        "perseverance-ai": "perseverance-ai",
         "spicetify-nix": "spicetify-nix",
         "thunderbird-catppuccin": "thunderbird-catppuccin",
         "waybar": "waybar",

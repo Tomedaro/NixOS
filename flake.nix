@@ -84,6 +84,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     bzmenu.url = "github:e-tho/bzmenu";
+    # Perseverance AI planner, pinned to a commit of the local standalone repo
+    # with its own tested nixpkgs. Deploy a new planner commit with
+    # `nix flake update perseverance-ai` and a rebuild.
+    perseverance-ai.url = "git+file:///home/daniil/perseverance-ai";
   };
 
   outputs = {
