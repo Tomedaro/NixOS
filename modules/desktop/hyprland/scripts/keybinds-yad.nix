@@ -30,6 +30,7 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     "SUPER CTRL C" "Cancel dictation" \
     "SUPER SHIFT C" "Focus Claude Desktop (start or raise it if hidden)" \
     "SUPER SHIFT I" "Focus ChatGPT Desktop (start or raise it if hidden)" \
+    "SUPER ALT I" "Pause / resume ActivityWatch recording" \
     "CTRL ALT SPACE" "Toggle Claude Quick Entry" \
     "SUPER F" "Launch browser ($browser)" \
     "SUPER SHIFT S" "Launch Spotify" \

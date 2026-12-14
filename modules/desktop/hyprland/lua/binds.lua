@@ -99,6 +99,8 @@ hl.bind("CONTROL + ALT + M", hl.dsp.exec_cmd(term .. ' --class "microfetch" --ho
 hl.bind(mainMod .. " + CTRL + SHIFT + C", hl.dsp.exec_cmd("hyprpicker --autocopy --format=hex")) -- Colour Picker
 -- Perseverance AI planning conversation (floating, centered; see rules.lua and modules/services/perseverance).
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("perseverance-open"))
+-- Pause / resume ActivityWatch recording (see modules/services/activitywatch).
+hl.bind(mainMod .. " + ALT + I", hl.dsp.exec_cmd("activitywatch-toggle"))
 
 -- Window manager
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(launcher .. " drun")) -- launch desktop applications
