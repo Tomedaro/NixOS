@@ -1,15 +1,24 @@
-# Perseverance AI planning: one launcher shared by the Super+I hotkey and the
-# morning/evening reminders. The planner is a pinned package (flake input
-# `perseverance-ai`), so launching never evaluates, downloads or builds
-# anything and works offline; the system generation keeps it from being
-# garbage-collected. Updating it needs a lock update and a rebuild.
+# Perseverance AI: Super+I opens the read-only Today window (`perseverance-launch`);
+# its Plan button and the morning/evening reminders open the planner
+# (`perseverance-open`). Both are pinned packages (flake input `perseverance-ai`),
+# so launching never evaluates, downloads or builds anything and works offline;
+# the system generation keeps them from being garbage-collected. Updating them
+# needs a lock update and a rebuild.
 # Reminders are deterministic (no model call) and are skipped when a planning
 # session already happened in that part of the day.
-{planPackage}: {pkgs, ...}: let
+{
+  planPackage,
+  todayPackage,
+}: {pkgs, ...}: let
   plan = "${planPackage}/bin/perseverance-plan";
   open = pkgs.writeShellScriptBin "perseverance-open" ''
     exec kitty --class perseverance-plan --title Perseverance -e sh -c \
       '${plan} || { printf "\nPress Enter to close."; read -r _; }'
+  '';
+  # Single-instance GTK window (a second launch raises it); the planner if it cannot start.
+  launch = pkgs.writeShellScriptBin "perseverance-launch" ''
+    ${todayPackage}/bin/perseverance-today --plan-command ${open}/bin/perseverance-open \
+      || exec ${open}/bin/perseverance-open
   '';
   reminder = kind: time: {
     services."perseverance-remind-${kind}" = {
@@ -43,7 +52,7 @@
   morning = reminder "morning" "*-*-* 09:00:00";
   evening = reminder "evening" "*-*-* 19:00:00";
 in {
-  home.packages = [open planPackage];
+  home.packages = [launch open planPackage];
   systemd.user.services = morning.services // evening.services;
   systemd.user.timers = morning.timers // evening.timers;
 }

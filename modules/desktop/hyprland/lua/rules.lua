@@ -170,6 +170,11 @@ hl.window_rule({
 	size = "1100 750",
 })
 hl.window_rule({
+	match = { class = "^(ai\\.perseverance\\.Today)$" },
+	float = true,
+	center = true,
+})
+hl.window_rule({
 	match = { class = "^(eog)$" },
 	float = true,
 })

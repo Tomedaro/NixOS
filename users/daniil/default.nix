@@ -11,6 +11,7 @@
   nixvimPackages,
   nvchadModule,
   perseverancePlanPackage,
+  perseveranceTodayPackage,
   spicetifyModule,
   spicetifyPackages,
   thunderbirdTheme,
@@ -73,6 +74,7 @@ in {
       ../../modules/services/activitywatch
       (import ../../modules/services/perseverance {
         planPackage = perseverancePlanPackage;
+        todayPackage = perseveranceTodayPackage;
       })
       (import ../../modules/programs/media/spicetify {
         inherit spicetifyModule spicetifyPackages;
