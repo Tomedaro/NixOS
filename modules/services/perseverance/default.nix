@@ -13,7 +13,14 @@
   '';
   reminder = kind: time: {
     services."perseverance-remind-${kind}" = {
-      Unit.Description = "Perseverance ${kind} planning reminder";
+      Unit = {
+        Description = "Perseverance ${kind} planning reminder";
+        # A running reminder is a oneshot still waiting (up to 60 minutes) on its
+        # notification. Restarting it on a definition change would block Home
+        # Manager activation until it exits and re-show the notification; the
+        # new definition takes effect on the next timer run instead.
+        X-SwitchMethod = "keep-old";
+      };
       Service = {
         Type = "oneshot";
         # kitty and the session's notification daemon come from the user profile.
