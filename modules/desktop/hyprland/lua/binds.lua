@@ -97,7 +97,7 @@ hl.bind(mainMod .. " + SHIFT + Y", hl.dsp.exec_cmd("youtube-music"))
 hl.bind("CONTROL + ALT + DELETE", hl.dsp.exec_cmd(term .. " -e btop")) -- System Monitor
 hl.bind("CONTROL + ALT + M", hl.dsp.exec_cmd(term .. ' --class "microfetch" --hold -e microfetch')) -- System Fetch
 hl.bind(mainMod .. " + CTRL + SHIFT + C", hl.dsp.exec_cmd("hyprpicker --autocopy --format=hex")) -- Colour Picker
--- Perseverance AI Today window; its Plan button opens the planner (see rules.lua and modules/services/perseverance).
+-- Perseverance AI home panel (Quickshell); its Plan key opens the planner (see modules/services/perseverance).
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("perseverance-launch"))
 -- Pause / resume ActivityWatch recording (see modules/services/activitywatch).
 hl.bind(mainMod .. " + ALT + I", hl.dsp.exec_cmd("activitywatch-toggle"))

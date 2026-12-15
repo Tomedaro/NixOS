@@ -1,25 +1,27 @@
-# Perseverance AI: Super+I opens the read-only Today window (`perseverance-launch`);
-# its Plan button and the morning/evening reminders open the planner
-# (`perseverance-open`). Both are pinned packages (flake input `perseverance-ai`),
-# so launching never evaluates, downloads or builds anything and works offline;
-# the system generation keeps them from being garbage-collected. Updating them
-# needs a lock update and a rebuild.
+# Perseverance AI: Super+I toggles the resident Quickshell home panel (`perseverance-launch`,
+# change 0014, Amber Cathode). Its Plan key and the morning/evening reminders open the
+# planner (`perseverance-open`). All are pinned packages (flake input `perseverance-ai`),
+# so launching never evaluates, downloads or builds anything and works offline; the
+# system generation keeps them from being garbage-collected. Updating them needs a lock
+# update and a rebuild.
 # Reminders are deterministic (no model call) and are skipped when a planning
 # session already happened in that part of the day.
 {
   planPackage,
-  todayPackage,
+  panelPackage,
 }: {pkgs, ...}: let
   plan = "${planPackage}/bin/perseverance-plan";
   open = pkgs.writeShellScriptBin "perseverance-open" ''
     exec kitty --class perseverance-plan --title Perseverance -e sh -c \
       '${plan} || { printf "\nPress Enter to close."; read -r _; }'
   '';
-  # Single-instance GTK window (a second launch raises it); the planner if it cannot start.
+  # The panel if its service is running; the planner if it is not.
   launch = pkgs.writeShellScriptBin "perseverance-launch" ''
-    ${todayPackage}/bin/perseverance-today --plan-command ${open}/bin/perseverance-open \
+    ${panelPackage}/bin/perseverance-panel-toggle >/dev/null 2>&1 \
       || exec ${open}/bin/perseverance-open
   '';
+  # hyprctl, kitty and the session's notification daemon come from the system and user profiles.
+  sessionPath = "${open}/bin:/run/current-system/sw/bin:/etc/profiles/per-user/%u/bin";
   reminder = kind: time: {
     services."perseverance-remind-${kind}" = {
       Unit = {
@@ -32,8 +34,7 @@
       };
       Service = {
         Type = "oneshot";
-        # kitty and the session's notification daemon come from the user profile.
-        Environment = "PATH=${open}/bin:/run/current-system/sw/bin:/etc/profiles/per-user/%u/bin";
+        Environment = "PATH=${sessionPath}";
         ExecStart = "${plan} --remind ${kind} --open perseverance-open";
         # The notification waits up to 60 minutes for a click.
         TimeoutStartSec = "75min";
@@ -53,6 +54,24 @@
   evening = reminder "evening" "*-*-* 19:00:00";
 in {
   home.packages = [launch open planPackage];
-  systemd.user.services = morning.services // evening.services;
+  systemd.user.services =
+    morning.services
+    // evening.services
+    // {
+      perseverance-panel = {
+        Unit = {
+          Description = "Perseverance home panel";
+          PartOf = ["graphical-session.target"];
+          After = ["graphical-session.target"];
+          ConditionEnvironment = ["WAYLAND_DISPLAY" "HYPRLAND_INSTANCE_SIGNATURE"];
+        };
+        Service = {
+          ExecStart = "${panelPackage}/bin/perseverance-panel";
+          Environment = ["PATH=${sessionPath}" "PERSEVERANCE_PLAN_CMD=${open}/bin/perseverance-open"];
+          Restart = "on-failure";
+        };
+        Install.WantedBy = ["graphical-session.target"];
+      };
+    };
   systemd.user.timers = morning.timers // evening.timers;
 }

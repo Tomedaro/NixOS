@@ -133,7 +133,7 @@ in {
         nixvimPackages = inputs.nixvim.packages;
         nvchadModule = inputs.nvchad4nix.homeManagerModules.default;
         perseverancePlanPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.plan;
-        perseveranceTodayPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.today;
+        perseverancePanelPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.panel;
         spicetifyModule = inputs.spicetify-nix.homeManagerModules.default;
         spicetifyPackages = inputs.spicetify-nix.legacyPackages;
         thunderbirdTheme = inputs.thunderbird-catppuccin;

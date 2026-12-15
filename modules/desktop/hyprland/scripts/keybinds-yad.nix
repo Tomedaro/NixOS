@@ -24,7 +24,7 @@ pkgs.writeShellScriptBin "keybinds-yad" ''
     --column=Action: \
     "SUPER Return / T" "Launch terminal ($terminal)" \
     "SUPER O" "Launch OMP in the workstation project" \
-    "SUPER I" "Perseverance: today's plan (Plan / Ctrl+P opens the planner)" \
+    "SUPER I" "Perseverance: home panel (p opens the planner)" \
     "SUPER E" "Launch file manager ($file_manager)" \
     "SUPER ALT C" "Launch editor" \
     "SUPER C" "Start / stop dictation (hyprwhspr service must be running)" \
