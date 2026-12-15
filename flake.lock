@@ -1027,11 +1027,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1797279814,
-        "narHash": "sha256-yHmDKcNH6c1At+3dmOs7+adEVi4c//BTBlik/jBRk/k=",
+        "lastModified": 1797357754,
+        "narHash": "sha256-L1fIuKY/NgfDJQyF3CNIYCOMDluP5wcIPJ5hBfzSrmg=",
         "ref": "refs/heads/refactor/task-initiation-boundaries",
-        "rev": "d10fd98474cc03e4a090af9c432e061162939e90",
-        "revCount": 234,
+        "rev": "89866a8af0c619aeb0ecee62fe1fed8fb0128a86",
+        "revCount": 236,
         "type": "git",
         "url": "file:///home/daniil/perseverance-ai"
       },
