@@ -1,5 +1,6 @@
-# Perseverance AI: Super+I toggles the resident Quickshell home panel (`perseverance-launch`,
-# change 0014, Amber Cathode). Its Plan key and the morning/evening reminders open the
+# Perseverance AI: Super+I switches to workspace 5 and toggles the resident Quickshell home
+# panel there (`perseverance-launch`, change 0014, Amber Cathode); leaving workspace 5 hides
+# it. Its Plan key and the morning/evening reminders open the
 # planner (`perseverance-open`). All are pinned packages (flake input `perseverance-ai`),
 # so launching never evaluates, downloads or builds anything and works offline; the
 # system generation keeps them from being garbage-collected. Updating them needs a lock
@@ -15,9 +16,14 @@
     exec kitty --class perseverance-plan --title Perseverance -e sh -c \
       '${plan} || { printf "\nPress Enter to close."; read -r _; }'
   '';
-  # The panel if its service is running; the planner if it is not.
+  # Workspace 5 (where Obsidian lives), then the panel on that workspace's monitor; the planner
+  # if the panel service is not running.
+  workspace = "5";
   launch = pkgs.writeShellScriptBin "perseverance-launch" ''
-    ${panelPackage}/bin/perseverance-panel-toggle >/dev/null 2>&1 \
+    hyprctl dispatch 'hl.dsp.focus({ workspace = ${workspace} })' >/dev/null 2>&1
+    monitor=$(hyprctl workspaces -j 2>/dev/null \
+      | ${pkgs.jq}/bin/jq -r '.[] | select(.id == ${workspace}) | .monitor' 2>/dev/null)
+    ${panelPackage}/bin/perseverance-panel-toggle "$monitor" ${workspace} >/dev/null 2>&1 \
       || exec ${open}/bin/perseverance-open
   '';
   # hyprctl, kitty and the session's notification daemon come from the system and user profiles.
