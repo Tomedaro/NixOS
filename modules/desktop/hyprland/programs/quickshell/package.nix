@@ -15,7 +15,7 @@
         ./pipewire-virtual-source.patch
       ];
   });
-  appearance = import ../../../../themes/instrument.nix;
+  appearance = import ../../../../themes/amber-cathode.nix;
   theme = pkgs.replaceVars ./Theme.qml.in (appearance.palette
     // {
       fontFamily = appearance.font.mono;
