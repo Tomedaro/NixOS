@@ -73,7 +73,13 @@ in {
         };
         Service = {
           ExecStart = "${panelPackage}/bin/perseverance-panel";
-          Environment = ["PATH=${sessionPath}" "PERSEVERANCE_PLAN_CMD=${open}/bin/perseverance-open"];
+          Environment = [
+            "PATH=${sessionPath}"
+            "PERSEVERANCE_PLAN_CMD=${open}/bin/perseverance-open"
+            # Panel size for easier reading: Qt renders at this factor (on top of the monitor's
+            # own scale), so text stays sharp. 1 = original size.
+            "QT_SCALE_FACTOR=1.25"
+          ];
           Restart = "on-failure";
         };
         Install.WantedBy = ["graphical-session.target"];
