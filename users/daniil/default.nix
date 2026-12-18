@@ -3,7 +3,6 @@
   chatgptDesktopPackage,
   claudeDesktopExtraSource,
   claudeDesktopOfficialPackage,
-  choices,
   devShellsPath,
   hyprlandPackage,
   hyprwhsprPackage,
@@ -14,52 +13,21 @@
   spicetifyModule,
   spicetifyPackages,
   thunderbirdTheme,
-  userSelections,
   ytXPackage,
-}: let
-  selectChoice = kind: set: name: let
-    choice = set.${name} or (throw "Unknown ${kind} choice: ${name}");
-  in
-    if choice.status == "supported"
-    then choice
-    else throw "${kind} choice '${name}' is ${choice.status}: ${choice.reason}";
-
-  terminalChoice = selectChoice "terminal" choices.terminals userSelections.terminal;
-  editorChoice = selectChoice "editor" choices.editors userSelections.editor;
-  browserChoice = selectChoice "browser" choices.browsers userSelections.browser;
-  fileManagerChoice = selectChoice "file manager" choices.fileManagers userSelections.fileManager;
-  shellChoice = selectChoice "shell" choices.shells userSelections.shell;
-  desktopChoice = selectChoice "desktop" choices.desktops userSelections.desktop;
-
-  homeModuleArgs = {
-    inherit choices devShellsPath nixvimPackages nvixSnacksModule;
-    inherit
-      (userSelections)
-      bar
-      browser
-      clock24h
-      fileManager
-      kbdLayout
-      lockWallpaper
-      terminal
-      wallpaper
-      waybarTheme
-      ;
-  };
-in {
+}: {
+  lib,
+  osConfig,
+  ...
+}: {
   _class = "homeManager";
 
   imports =
     [
       (import ./packages.nix {inherit bzmenuPackage ytXPackage;})
-      (import ./chatgpt-desktop.nix {
-        officialPackage = chatgptDesktopPackage;
-        hyprland = userSelections.desktop == "hyprland";
-      })
+      (import ./chatgpt-desktop.nix {officialPackage = chatgptDesktopPackage;})
       (import ./claude-desktop.nix {
         extraSource = claudeDesktopExtraSource;
         officialPackage = claudeDesktopOfficialPackage;
-        hyprland = userSelections.desktop == "hyprland";
       })
       ../../modules/programs/media/discord
       ../../modules/programs/cli/starship
@@ -81,28 +49,20 @@ in {
       (import ../../modules/programs/media/thunderbird {
         inherit thunderbirdTheme;
       })
-      (terminalChoice.homeModule homeModuleArgs)
-      (editorChoice.homeModule homeModuleArgs)
-      (fileManagerChoice.homeModule homeModuleArgs)
-      (shellChoice.homeModule homeModuleArgs)
-      (desktopChoice.homeModule homeModuleArgs)
+      ../../modules/programs/terminal/kitty
+      (import ../../modules/programs/editor/nixvim {inherit nixvimPackages nvixSnacksModule;})
+      ../../modules/programs/cli/yazi
+      (import ../../modules/programs/shell/zsh {inherit devShellsPath;})
+      ../../modules/desktop/hyprland
+      (import ./hyprwhspr.nix {inherit hyprlandPackage hyprwhsprPackage;})
     ]
-    ++ (
-      if userSelections.desktop == "hyprland"
-      then [(import ./hyprwhspr.nix {inherit hyprlandPackage hyprwhsprPackage;})]
-      else []
-    )
-    ++ (
-      if userSelections.games
-      then [../../modules/programs/games/mangohud.nix]
-      else []
-    );
+    ++ lib.optional osConfig.workstation.features.gaming ../../modules/programs/games/mangohud.nix;
 
   home.sessionVariables = {
-    EDITOR = editorChoice.command;
-    VISUAL = editorChoice.command;
-    BROWSER = browserChoice.command;
-    TERMINAL = terminalChoice.command;
+    EDITOR = "nvim";
+    VISUAL = "nvim";
+    BROWSER = "zen-beta";
+    TERMINAL = "kitty";
   };
 
   # Reusable personal Home Manager baseline. Installation-specific compatibility

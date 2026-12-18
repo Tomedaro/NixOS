@@ -1,7 +1,6 @@
 {
   extraSource,
   officialPackage,
-  hyprland,
 }: {
   _class = "homeManager";
   imports = [
@@ -13,6 +12,6 @@
     # "official" drops the Extra patch layer, theme and Quick Entry binding.
     provider = "extra";
     computerUse = false;
-    hyprland.enable = hyprland;
+    hyprland.enable = true;
   };
 }

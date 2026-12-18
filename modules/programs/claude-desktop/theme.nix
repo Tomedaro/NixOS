@@ -61,7 +61,7 @@
     "--${name}-900" = hsl (tint color);
   };
 in {
-  name = appearance.name;
+  inherit (appearance) name;
   dark =
     {
       "--bg-000" = hsl p.surfaceHover;

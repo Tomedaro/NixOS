@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1"; # unstable Nixpkgs
 
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     supportedSystems = [
       "x86_64-linux"
       "aarch64-linux"
@@ -21,8 +21,8 @@
           }
       );
   in {
-    overlays.default = final: prev: rec {
-      nodejs = prev.nodejs;
+    overlays.default = _final: prev: rec {
+      inherit (prev) nodejs;
       yarn = prev.yarn.override {inherit nodejs;};
     };
 

@@ -6,7 +6,6 @@
 }: let
   appId = "com.nvidia.geforcenow";
   appOrigin = "GeForceNOW";
-  isHyprland = config.workstation.desktop.environment == "hyprland";
   userName = config.workstation.user.name;
 
   launcher = pkgs.callPackage ./launcher.nix {
@@ -43,45 +42,44 @@
     };
   };
 in {
-  assertions = [
-    {
-      assertion = !isHyprland || config.services.flatpak.enable;
-      message = "GeForce NOW integration requires services.flatpak.enable.";
-    }
-  ];
+  config = lib.mkIf config.workstation.features.gaming {
+    assertions = [
+      {
+        assertion = config.services.flatpak.enable;
+        message = "GeForce NOW integration requires services.flatpak.enable.";
+      }
+    ];
 
-  # Preserve nix-flatpak's default Flathub remote and add NVIDIA's official
-  # application repository.
-  services.flatpak.remotes = lib.mkOptionDefault [
-    {
-      name = appOrigin;
-      location = "https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo";
-    }
-  ];
+    # Preserve nix-flatpak's default Flathub remote and add NVIDIA's official
+    # application repository.
+    services.flatpak.remotes = lib.mkOptionDefault [
+      {
+        name = appOrigin;
+        location = "https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo";
+      }
+    ];
 
-  services.flatpak.packages = [
-    {
-      appId = appId;
-      origin = appOrigin;
-    }
-  ];
+    services.flatpak.packages = [
+      {
+        inherit appId;
+        origin = appOrigin;
+      }
+    ];
 
-  # Empirically verified GFN compatibility settings:
-  # - forcing EGL_PLATFORM=wayland crashes this Intel/CEF setup;
-  # - Intel ANV exposes Vulkan Video decoding behind this flag.
-  services.flatpak.overrides.${appId} =
-    {
+    # Empirically verified GFN compatibility settings on this Intel host:
+    # - forcing EGL_PLATFORM=wayland crashes the Intel/CEF setup;
+    # - Intel ANV exposes Vulkan Video decoding behind this flag.
+    services.flatpak.overrides.${appId} = {
       Context."unset-environment" = ["EGL_PLATFORM"];
-    }
-    // lib.optionalAttrs (config.workstation.hardware.videoDriver == "intel") {
       Environment.ANV_DEBUG = "video-decode";
     };
 
-  # force = true intentionally adopts/replaces the manually copied test file.
-  home-manager.users.${userName}.xdg.dataFile."applications/${appId}.desktop" = lib.mkIf isHyprland {
-    source = "${desktopItem}/share/applications/${appId}.desktop";
-    force = true;
-  };
+    # force = true intentionally adopts/replaces the manually copied test file.
+    home-manager.users.${userName}.xdg.dataFile."applications/${appId}.desktop" = {
+      source = "${desktopItem}/share/applications/${appId}.desktop";
+      force = true;
+    };
 
-  environment.systemPackages = lib.optionals isHyprland [launcher];
+    environment.systemPackages = [launcher];
+  };
 }

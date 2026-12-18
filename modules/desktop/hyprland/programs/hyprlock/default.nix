@@ -1,4 +1,9 @@
-{lockWallpaper}: {lib, ...}: let
+{
+  lib,
+  osConfig,
+  ...
+}: let
+  inherit (osConfig.workstation.appearance) lockWallpaper;
   instrument = import ../../../../themes/instrument.nix;
   inherit (instrument) palette font;
   rgb = color: "rgb(${lib.removePrefix "#" color})";

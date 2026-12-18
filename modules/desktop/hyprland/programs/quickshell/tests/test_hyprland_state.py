@@ -7,7 +7,6 @@ must be on PATH. Only Python's standard library is required.
 import copy
 import json
 import os
-from pathlib import Path
 import queue
 import shutil
 import socket
@@ -16,16 +15,22 @@ import tempfile
 import threading
 import time
 import unittest
-
+from pathlib import Path
 
 GALLERY = Path(os.environ.get("INSTRUMENT_SOURCE", Path(__file__).resolve().parents[1]))
 
 
 def monitor(name, number, workspace, scale=1):
-    return {"id": number, "name": name, "width": 1920, "height": 1080,
-            "scale": scale, "focused": number == 0,
-            "activeWorkspace": {"address": workspace, "name": workspace},
-            "specialWorkspace": {"address": "", "name": ""}}
+    return {
+        "id": number,
+        "name": name,
+        "width": 1920,
+        "height": 1080,
+        "scale": scale,
+        "focused": number == 0,
+        "activeWorkspace": {"address": workspace, "name": workspace},
+        "specialWorkspace": {"address": "", "name": ""},
+    }
 
 
 def workspace(address, name, output, number=None):
@@ -42,9 +47,11 @@ class IpcPeer:
         directory = Path(runtime) / "hypr" / "phase2-test"
         directory.mkdir(parents=True)
         self.monitors = [monitor("eDP-1", 0, "1"), monitor("HDMI-A-1", 1, "4", 4 / 3)]
-        self.workspaces = [workspace("1", "1", "eDP-1", 1),
-                           workspace("4", "4", "HDMI-A-1", 4),
-                           workspace("special:notes", "special:notes", "HDMI-A-1")]
+        self.workspaces = [
+            workspace("1", "1", "eDP-1", 1),
+            workspace("4", "4", "HDMI-A-1", 4),
+            workspace("special:notes", "special:notes", "HDMI-A-1"),
+        ]
         self.requests = []
         self.events = []
         self.connections = 0
@@ -55,19 +62,24 @@ class IpcPeer:
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self.listeners = []
-        for filename, handler in ((".socket.sock", self.request), (".socket2.sock", self.event)):
+        for filename, handler in (
+            (".socket.sock", self.request),
+            (".socket2.sock", self.event),
+        ):
             listener = socket.socket(socket.AF_UNIX)
             listener.bind(str(directory / filename))
             listener.listen()
-            listener.settimeout(.1)
+            listener.settimeout(0.1)
             self.listeners.append(listener)
-            threading.Thread(target=self.accept, args=(listener, handler), daemon=True).start()
+            threading.Thread(
+                target=self.accept, args=(listener, handler), daemon=True
+            ).start()
 
     def accept(self, listener, handler):
         while not self.stop.is_set():
             try:
                 conn, _ = listener.accept()
-            except socket.timeout:
+            except TimeoutError:
                 continue
             except OSError:
                 return
@@ -92,8 +104,8 @@ class IpcPeer:
             try:
                 if fragment:
                     for i in range(0, len(payload), 7):
-                        conn.sendall(payload[i:i + 7])
-                        time.sleep(.001)
+                        conn.sendall(payload[i : i + 7])
+                        time.sleep(0.001)
                 else:
                     conn.sendall(payload)
             except OSError:
@@ -112,7 +124,7 @@ class IpcPeer:
             try:
                 if fragment:
                     conn.sendall(payload[:5])
-                    time.sleep(.02)
+                    time.sleep(0.02)
                     conn.sendall(payload[5:])
                 else:
                     conn.sendall(payload)
@@ -146,30 +158,45 @@ class HyprlandStateTests(unittest.TestCase):
         self.addCleanup(self.peer.close)
         self.binary = os.environ.get("QUICKSHELL_BINARY") or shutil.which("quickshell")
         if not self.binary or not shutil.which("hyprctl"):
-            self.fail("Set QUICKSHELL_BINARY to pinned Quickshell; hyprctl must be on PATH")
+            self.fail(
+                "Set QUICKSHELL_BINARY to pinned Quickshell; hyprctl must be on PATH"
+            )
         self.messages = queue.Queue()
         self.output = []
 
     def start_model(self, with_session=True):
         entry = Path(self.temporary.name) / "observer.qml"
-        entry.write_text('''import Quickshell
+        entry.write_text(
+            '''import Quickshell
 import QtQuick
-import "''' + GALLERY.as_uri() + '''" as Gallery
+import "'''
+            + GALLERY.as_uri()
+            + """" as Gallery
 Scope {
     Gallery.HyprlandState {
         onSnapshotChanged: console.log("STATE:" + JSON.stringify(snapshot))
     }
 }
-''')
-        environment = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software",
-                           XDG_RUNTIME_DIR=self.temporary.name, QS_NO_RELOAD_POPUP="1")
+"""
+        )
+        environment = dict(
+            os.environ,
+            QT_QPA_PLATFORM="offscreen",
+            QT_QUICK_BACKEND="software",
+            XDG_RUNTIME_DIR=self.temporary.name,
+            QS_NO_RELOAD_POPUP="1",
+        )
         if with_session:
             environment["HYPRLAND_INSTANCE_SIGNATURE"] = "phase2-test"
         else:
             environment.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
-        self.process = subprocess.Popen([self.binary, "--no-color", "--path", str(entry)],
-                                        env=environment, stdout=subprocess.PIPE,
-                                        stderr=subprocess.STDOUT, text=True)
+        self.process = subprocess.Popen(
+            [self.binary, "--no-color", "--path", str(entry)],
+            env=environment,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
         self.addCleanup(self.stop_model)
 
         def collect():
@@ -177,6 +204,7 @@ Scope {
                 self.output.append(line)
                 if "STATE:" in line:
                     self.messages.put(json.loads(line.split("STATE:", 1)[1]))
+
         threading.Thread(target=collect, daemon=True).start()
 
     def stop_model(self):
@@ -193,7 +221,9 @@ Scope {
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             try:
-                value = self.messages.get(timeout=max(.01, deadline - time.monotonic()))
+                value = self.messages.get(
+                    timeout=max(0.01, deadline - time.monotonic())
+                )
             except queue.Empty:
                 break
             if predicate(value):
@@ -201,15 +231,23 @@ Scope {
         self.fail("No matching model transition. QML output:\n" + "".join(self.output))
 
     def ready(self, outputs=None):
-        return self.state(lambda s: s["status"] == "ready"
-                          and (outputs is None or len(s["monitors"]) == outputs))
+        return self.state(
+            lambda s: (
+                s["status"] == "ready"
+                and (outputs is None or len(s["monitors"]) == outputs)
+            )
+        )
 
     def test_identity_active_state_and_no_steady_polling(self):
         self.start_model()
         state = self.ready(2)
-        self.assertEqual([w["key"] for w in state["workspaces"]],
-                         ["address:1", "address:4", "address:special:notes"])
-        self.assertEqual([w["active"] for w in state["workspaces"]], [True, True, False])
+        self.assertEqual(
+            [w["key"] for w in state["workspaces"]],
+            ["address:1", "address:4", "address:special:notes"],
+        )
+        self.assertEqual(
+            [w["active"] for w in state["workspaces"]], [True, True, False]
+        )
         self.assertIsNone(state["workspaces"][2]["id"])
         self.assertEqual(state["monitors"][1]["scale"], 4 / 3)
         count = len(self.peer.requests)
@@ -240,7 +278,9 @@ Scope {
             self.peer.workspaces[1]["monitor"] = "eDP-1"
         self.peer.send("monitorremoved>>HDMI-A-1", fragment=True)
         state = self.ready(1)
-        self.assertEqual(len(state["workspaces"]), 3)  # Includes an unassigned special workspace.
+        self.assertEqual(
+            len(state["workspaces"]), 3
+        )  # Includes an unassigned special workspace.
         with self.peer.lock:
             self.peer.monitors.append(monitor("HDMI-A-1", 1, "4", 1.5))
             self.peer.workspaces[0]["name"] = "notes <not markup>"
@@ -278,11 +318,13 @@ Scope {
             self.peer.workspaces = []
         self.ready(0)
         held.set()
-        time.sleep(.2)
+        time.sleep(0.2)
         remaining = []
         while not self.messages.empty():
             remaining.append(self.messages.get_nowait())
-        self.assertFalse(any(s["status"] == "ready" and s["monitors"] for s in remaining))
+        self.assertFalse(
+            any(s["status"] == "ready" and s["monitors"] for s in remaining)
+        )
 
     def test_no_session_is_unavailable_not_fake_ready(self):
         self.start_model(with_session=False)

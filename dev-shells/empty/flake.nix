@@ -5,7 +5,7 @@
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1"; # unstable Nixpkgs
 
   # Flake outputs
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     # The systems supported for this flake
     supportedSystems = [
       "x86_64-linux" # 64-bit Intel/AMD Linux

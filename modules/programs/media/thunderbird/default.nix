@@ -1,4 +1,4 @@
-{thunderbirdTheme}: {...}: let
+{thunderbirdTheme}: _: let
   extensions = [
     # Theme
     "${thunderbirdTheme}/themes/mocha/mocha-mauve.xpi"

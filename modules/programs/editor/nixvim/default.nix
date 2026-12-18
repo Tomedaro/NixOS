@@ -1,7 +1,6 @@
 {
   nixvimPackages,
   nvixSnacksModule,
-  terminal,
 }: {pkgs, ...}: let
   # nvix's snacks module hard-wires its image-preview tools (mermaid-cli pulls
   # in Chromium). Re-import it without them; image previews stay disabled.
@@ -62,7 +61,7 @@ in {
       name = "Neovim wrapper";
       genericName = "Text Editor";
       comment = "Edit text files";
-      exec = "${pkgs.${terminal}}/bin/${terminal} --class \"nvim-wrapper\" -e nvim %F";
+      exec = "${pkgs.kitty}/bin/kitty --class \"nvim-wrapper\" -e nvim %F";
       icon = "nvim";
       mimeType = [
         "text/plain"

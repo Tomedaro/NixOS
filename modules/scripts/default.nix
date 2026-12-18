@@ -5,10 +5,9 @@
   config,
   ...
 }: let
-  terminal = config.workstation.apps.terminal;
-in let
   scriptArgs = {
-    inherit nixosConfigurationName pkgs lib config terminal;
+    inherit nixosConfigurationName pkgs lib config;
+    terminal = "kitty";
   };
 
   scripts = [

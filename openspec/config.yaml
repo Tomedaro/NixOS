@@ -70,32 +70,10 @@ quality:
   lint: ""
   lint_commands:
     # -- Gates: pass cleanly, safe for automatic SDD --
-    - scope: "Nix formatting (gate)"
-      command: "nixfmt --check ."
+    - scope: "Formatting and linting (gate)"
+      command: "nix fmt -- --ci"
       tier: gate
-      note: "Passes cleanly. TODO: evaluate nixfmt-tree for directory-check deprecation."
-    # -- Candidates: promote after cleanup or config --
-    - scope: "Python lint (candidate)"
-      command: "ruff check ."
-      tier: candidate
-      note: "32 errors (22 E402 from sys.path in smoke tests). Needs per-file # noqa: E402 or selective config before gating."
-    - scope: "Lua formatting (candidate)"
-      command: "stylua --check modules/desktop/hyprland/lua/"
-      tier: candidate
-      note: "2 of 6 files need formatting. Promote after dedicated formatting commit."
-    # -- Advisory: informational, do not block --
-    - scope: "Nix anti-patterns (advisory)"
-      command: "statix check ."
-      tier: advisory
-      note: "~47 warnings on existing codebase not written with statix style in mind."
-    - scope: "Nix dead code (advisory)"
-      command: "deadnix --fail ."
-      tier: advisory
-      note: "3 unused declarations across dev-shells and pkgs. Known patterns, minor."
-    - scope: "Python formatting (advisory)"
-      command: "ruff format --check ."
-      tier: advisory
-      note: "50 files would be reformatted. Advisory until a dedicated formatting commit."
+      note: "treefmt: alejandra, deadnix, statix, shellcheck, shfmt, stylua, qmlformat, ruff. Also runs as checks.treefmt in nix flake check."
     # -- Disabled: not applicable or needs configuration --
     - scope: "Lua lint (disabled)"
       command: "luacheck modules/desktop/hyprland/lua/"
@@ -110,5 +88,5 @@ quality:
       command: "pyright"
       tier: disabled
       note: "Timed out at 30s. Needs .pyrightconfig.json with exclude paths and scoped include."
-  format: ""
+  format: "nix fmt"
   format_commands: []

@@ -2,29 +2,28 @@
 
 -- Fallback rule: any unspecified monitor, preferred mode, auto position, scale 1
 hl.monitor({
-	output   = "",
-	mode     = "preferred",
+	output = "",
+	mode = "preferred",
 	position = "auto",
-	scale    = "1",
+	scale = "1",
 })
 
 -- Internal laptop display
 hl.monitor({
-	output   = "eDP-1",
-	mode     = "1920x1080@60",
+	output = "eDP-1",
+	mode = "1920x1080@60",
 	position = "auto",
-	scale    = "1",
+	scale = "1",
 })
 
 -- Main external HDMI monitor with 10‑bit color
 hl.monitor({
-	output   = "HDMI-A-1",
-	mode     = "2560x1440@144",
+	output = "HDMI-A-1",
+	mode = "2560x1440@144",
 	position = "auto",
-	scale    = "1.33",
+	scale = "1.33",
 	bitdepth = 10,
 })
-
 
 -- Workspace rules
 

@@ -71,8 +71,10 @@ Components.ActionButton {
         horizontalAlignment: Text.AlignHCenter
     }
     onClicked: chooser.visible = !chooser.visible
-    onVisibleChanged: if (!visible) chooser.visible = false
-    onPanelWindowChanged: if (!panelWindow) chooser.visible = false
+    onVisibleChanged: if (!visible)
+        chooser.visible = false
+    onPanelWindowChanged: if (!panelWindow)
+        chooser.visible = false
 
     Connections {
         target: root.panelWindow
@@ -87,13 +89,14 @@ Components.ActionButton {
         grabFocus: true
         implicitWidth: Math.max(1, Math.min(320, root.panelWindow && root.panelWindow.screen ? root.panelWindow.screen.width - 24 : 320))
         implicitHeight: Math.max(1, Math.min(content.implicitHeight + 24, root.panelWindow && root.panelWindow.screen ? root.panelWindow.screen.height - root.panelWindow.height - 6 : 800))
-        onVisibleChanged: if (visible) Qt.callLater(() => {
-            const first = profiles.itemAt(0);
-            if (first && first.enabled)
-                first.forceActiveFocus();
-            else
-                chooserSurface.forceActiveFocus();
-        })
+        onVisibleChanged: if (visible)
+            Qt.callLater(() => {
+                const first = profiles.itemAt(0);
+                if (first && first.enabled)
+                    first.forceActiveFocus();
+                else
+                    chooserSurface.forceActiveFocus();
+            })
         anchor {
             window: root.panelWindow
             gravity: Edges.Bottom | Edges.Right
@@ -119,7 +122,9 @@ Components.ActionButton {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 flickableDirection: Flickable.VerticalFlick
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
                 Column {
                     id: content
                     width: parent.width

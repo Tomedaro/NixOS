@@ -1,11 +1,11 @@
 """CLI failure and serialization regressions; never activates the host."""
+
 import fcntl
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("singularity-rebuild.sh")
 
@@ -36,12 +36,21 @@ exit "$NH_STATUS"''',
             executable = binaries / name
             executable.write_text("#!/bin/sh\n" + body + "\n")
             executable.chmod(0o755)
-        self.env = dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ["PATH"],
-                        HOME=str(self.home), XDG_STATE_HOME=str(self.state),
-                        REBUILD_FLAKE=str(self.flake), REBUILD_USER="fixture",
-                        XDG_RUNTIME_DIR=str(runtime), NH_STATUS="0")
-        self.env = {key: value for key, value in self.env.items()
-                    if not key.startswith("HYPRLAND_")}
+        self.env = dict(
+            os.environ,
+            PATH=str(binaries) + os.pathsep + os.environ["PATH"],
+            HOME=str(self.home),
+            XDG_STATE_HOME=str(self.state),
+            REBUILD_FLAKE=str(self.flake),
+            REBUILD_USER="fixture",
+            XDG_RUNTIME_DIR=str(runtime),
+            NH_STATUS="0",
+        )
+        self.env = {
+            key: value
+            for key, value in self.env.items()
+            if not key.startswith("HYPRLAND_")
+        }
         self.env.pop("NH_MARKER", None)
         self.env.pop("NH_LOCK_CONTENTS", None)
         self.lock = runtime / "nixos-rebuild.lock"
@@ -49,8 +58,14 @@ exit "$NH_STATUS"''',
         self.backups = self.state / "singularity" / "update-backups"
 
     def invoke(self, *args, **environment):
-        return subprocess.run(["bash", str(SCRIPT), *args], env=dict(self.env, **environment),
-                              capture_output=True, text=True, timeout=10)
+        return subprocess.run(
+            ["bash", str(SCRIPT), *args],
+            env=dict(self.env, **environment),
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
 
     def test_nh_failure_preserves_nonzero_status(self):
         result = self.invoke(NH_STATUS="42")
@@ -90,8 +105,9 @@ exit "$NH_STATUS"''',
         original = b"original dirty lock\n"
         changed = b"concurrently changed lock"
         self.flake_lock.write_bytes(original)
-        result = self.invoke("--update", NH_STATUS="42",
-                             NH_LOCK_CONTENTS=changed.decode())
+        result = self.invoke(
+            "--update", NH_STATUS="42", NH_LOCK_CONTENTS=changed.decode()
+        )
         self.assertEqual(result.returncode, 42)
         self.assertEqual(self.flake_lock.read_bytes(), changed)
         backups = list(self.backups.glob("flake.lock.*"))

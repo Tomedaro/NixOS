@@ -22,8 +22,8 @@ The authoritative gate is a fresh, writable `nix flake check` with
 store-state-independent invariant we actually care about — evaluation must not
 build derivations — without also making the evaluator read-only. After
 successful evaluation, `flake check` builds every declared `checks` derivation.
-The read-only `--no-build` pass remains a diagnostic only. Non-default
-workstation variants are evaluated uncached with IFD disabled as well.
+The read-only `--no-build` pass remains a diagnostic only. The evaluation-only
+`variant-*` checks run inside the same flake check.
 
 The generic harness owns:
 
@@ -33,7 +33,6 @@ The generic harness owns:
 - `git diff --check` (validation never reformats source);
 - a fresh writable full-flake check with `allow-import-from-derivation = false`;
 - a non-authoritative read-only `flake check --no-build` diagnostic;
-- optional full variant matrix, also fresh and IFD-free;
 - one exact system closure build;
 - dry activation;
 - non-persistent test activation;
@@ -105,7 +104,6 @@ Example `phase.json`:
   "host": "Singularity",
   "patch": "change.patch",
   "network_preflight": true,
-  "full_variants": true,
   "allowed_failed_user_units": ["swaync.service"],
   "preflight_hook": "hooks/preflight.sh",
   "pre_activate_hook": "hooks/pre-activate.sh",

@@ -1,16 +1,15 @@
 {
-  bar,
-  browser,
-  clock24h,
-  fileManager,
-  terminal,
-}: {
   lib,
   osConfig,
   pkgs,
   ...
 }: let
   inherit (lib) getExe;
+  inherit (osConfig.workstation.desktop) bar;
+  inherit (osConfig.workstation.localization) clock24h;
+  browser = "zen-beta";
+  fileManager = "yazi";
+  terminal = "kitty";
   windowLayouts = pkgs.callPackage ./scripts/window-layouts.nix {
     hyprlandPackage = osConfig.programs.hyprland.package;
   };

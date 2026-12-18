@@ -2,7 +2,6 @@
 set -Eeuo pipefail
 umask 077
 
-PROGRAM=${0##*/}
 OUTPUT_DIR=${NIXOS_ASSIST_OUTPUT_DIR:-$HOME/Downloads}
 HOST=${NIXOS_ASSIST_HOST:-$(hostname)}
 
@@ -140,7 +139,7 @@ write_report() {
   cd "$root"
   mkdir -p "$OUTPUT_DIR"
   out="$OUTPUT_DIR/nixos-${profile}-report-$(stamp).txt"
-  : > "$out"
+  : >"$out"
   chmod 600 "$out"
   report_profile "$profile" 2>&1 | tee "$out"
   printf '\nreport: %s\n' "$out"
@@ -171,14 +170,14 @@ handoff_paths() {
       git ls-files
       ;;
     network)
-      printf '%s\n' flake.nix flake.lock "hosts/$HOST/default.nix" "hosts/$HOST/variables.nix" \
+      printf '%s\n' flake.nix flake.lock "hosts/$HOST/default.nix" modules/policy.nix \
         modules/options/workstation.nix modules/core/network.nix modules/core/dns.nix \
-        modules/services/syncthing/default.nix modules/core/services.nix modules/programs/games/default.nix scripts/check-variants.sh
+        modules/services/syncthing/default.nix modules/core/services.nix modules/programs/games/default.nix
       ;;
     storage)
       printf '%s\n' flake.nix flake.lock "hosts/$HOST/default.nix" "hosts/$HOST/hardware-configuration.nix" \
         "hosts/$HOST/storage.nix" "hosts/$HOST/boot.nix" "hosts/$HOST/network.nix" modules/core/nh.nix \
-        modules/core/boot.nix modules/core/system.nix modules/core/packages.nix modules/hardware scripts/check-variants.sh
+        modules/core/boot.nix modules/core/system.nix modules/core/packages.nix modules/hardware
       ;;
     *) die "unknown handoff profile: $profile" ;;
   esac
@@ -222,10 +221,10 @@ make_handoff() {
     git diff HEAD --stat || true
     printf '\n--- diagnostics ---\n'
     report_profile "$profile"
-  } > "$tmp/report.txt"
+  } >"$tmp/report.txt"
 
-  git diff --binary HEAD > "$tmp/scoped.diff"
-  (cd "$tmp" && find source -type f -print0 | sort -z | xargs -0 -r sha256sum) > "$tmp/SHA256SUMS"
+  git diff --binary HEAD >"$tmp/scoped.diff"
+  (cd "$tmp" && find source -type f -print0 | sort -z | xargs -0 -r sha256sum) >"$tmp/SHA256SUMS"
 
   mkdir -p "$OUTPUT_DIR"
   out="$OUTPUT_DIR/nixos-${profile}-handoff-$(stamp).tar.gz"
@@ -242,7 +241,7 @@ gc_plan() {
   cd "$root"
   mkdir -p "$OUTPUT_DIR"
   out="$OUTPUT_DIR/nixos-gc-plan-$(stamp).txt"
-  : > "$out"
+  : >"$out"
   chmod 600 "$out"
   roots_tmp=$(mktemp)
   trap 'rm -f "$roots_tmp"' RETURN
@@ -287,8 +286,8 @@ gc_plan() {
     find "$root" -maxdepth 4 -type l -name 'result*' -printf '%p -> %l\n' 2>/dev/null || true
 
     printf '\n--- GC roots summary ---\n'
-    if nix-store --gc --print-roots > "$roots_tmp" 2>&1; then
-      printf 'root_count: %s\n' "$(wc -l < "$roots_tmp")"
+    if nix-store --gc --print-roots >"$roots_tmp" 2>&1; then
+      printf 'root_count: %s\n' "$(wc -l <"$roots_tmp")"
       printf '\nselected roots under home/system profiles (first 120):\n'
       grep -E "^($HOME|/nix/var/nix/profiles|/run/)" "$roots_tmp" | head -n 120 || true
     else
@@ -311,7 +310,6 @@ gc_plan() {
   printf '\nreport: %s\n' "$out"
 }
 
-
 verify_bundle_integrity() {
   local bundle=$1 manifest=$2
   local sums="$bundle/SHA256SUMS" hash rel actual required
@@ -327,7 +325,7 @@ verify_bundle_integrity() {
     [[ -f "$bundle/$rel" && ! -L "$bundle/$rel" ]] || die "checksummed file missing/not regular: $rel"
     actual=$(sha256sum "$bundle/$rel" | awk '{print $1}')
     [[ "${actual,,}" == "${hash,,}" ]] || die "checksum mismatch: $rel"
-  done < "$sums"
+  done <"$sums"
 
   required_files+=("phase.json")
   required=$(jq -r '.patch' "$manifest")
@@ -339,8 +337,8 @@ verify_bundle_integrity() {
 
   for required in "${required_files[@]}"; do
     safe_bundle_relpath "$required" || die "unsafe referenced bundle path: $required"
-    awk -v f="$required" '{name=$2; sub(/^\\*/, "", name); if (name==f) found=1} END{exit !found}' "$sums" \
-      || die "referenced file is not covered by SHA256SUMS: $required"
+    awk -v f="$required" '{name=$2; sub(/^\\*/, "", name); if (name==f) found=1} END{exit !found}' "$sums" ||
+      die "referenced file is not covered by SHA256SUMS: $required"
   done
   echo 'bundle checksums: PASS'
 }
@@ -380,8 +378,8 @@ assert_failed_units() {
       return 1
     fi
   done < <(
-    systemctl --user --failed --no-legend --plain --no-pager 2>/dev/null \
-      | awk 'NF { if ($1 == "●") print $2; else print $1 }'
+    systemctl --user --failed --no-legend --plain --no-pager 2>/dev/null |
+      awk 'NF { if ($1 == "●") print $2; else print $1 }'
   )
   : "$allowed_json"
 }
@@ -396,7 +394,7 @@ bundle_run() {
 
   mkdir -p "$OUTPUT_DIR"
   report="$OUTPUT_DIR/nixos-bundle-$(basename "$bundle")-$(stamp).txt"
-  : > "$report"
+  : >"$report"
   chmod 600 "$report"
 
   set +e
@@ -407,7 +405,7 @@ bundle_run() {
     exec 9>"$lock_path"
     flock -n 9 || die 'another Singularity maintenance operation is running'
 
-    local schema name expected_head expected_branch host patch_rel patch network_preflight full_variants
+    local schema name expected_head expected_branch host patch_rel patch network_preflight
     local preflight_hook='' pre_activate_hook='' runtime_hook='' previous_system='' base_head='' base_branch=''
     local base_git='' pretest_resolv='' tmpdir_run='' target_system='' default_if='' current_system=''
     local patch_applied=0 rollback_armed=0 succeeded=0 sudo_keepalive_pid=''
@@ -423,9 +421,9 @@ bundle_run() {
         wait "$sudo_keepalive_pid" 2>/dev/null || true
       fi
 
-      if (( succeeded == 0 )); then
+      if ((succeeded == 0)); then
         section 'automatic rollback'
-        if (( rollback_armed == 1 )) && [[ -x "$previous_system/bin/switch-to-configuration" ]]; then
+        if ((rollback_armed == 1)) && [[ -x "$previous_system/bin/switch-to-configuration" ]]; then
           echo "Restoring pre-test system: $previous_system"
           sudo "$previous_system/bin/switch-to-configuration" test || rollback_rc=$?
           hash -r
@@ -438,7 +436,7 @@ bundle_run() {
           if ! getent ahostsv4 nixos.org >/dev/null 2>&1; then
             echo 'WARNING: DNS unhealthy after rollback; restoring pre-test resolver file.' >&2
             if [[ -s "$pretest_resolv" ]]; then
-              sudo tee /etc/resolv.conf < "$pretest_resolv" >/dev/null || true
+              sudo tee /etc/resolv.conf <"$pretest_resolv" >/dev/null || true
             fi
             if ! getent ahostsv4 nixos.org >/dev/null 2>&1 && ((${#pretest_dns[@]})); then
               {
@@ -449,12 +447,14 @@ bundle_run() {
           fi
         fi
 
-        if (( patch_applied == 1 )); then
+        if ((patch_applied == 1)); then
           # Do not wipe edits introduced by an uncooperative editor/agent
           # during a long-running bundle test.
           current_fingerprint=$(
-            { "$base_git" -C "$root" diff --binary HEAD;
-              "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all; } |
+            {
+              "$base_git" -C "$root" diff --binary HEAD
+              "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all
+            } |
               sha256sum | cut -d' ' -f1
           )
           if [[ -n "$rollback_fingerprint" && "$current_fingerprint" == "$rollback_fingerprint" ]]; then
@@ -488,7 +488,6 @@ bundle_run() {
     safe_bundle_relpath "$patch_rel" || die "unsafe patch path: $patch_rel"
     patch="$bundle/$patch_rel"
     network_preflight=$(jq -r '.network_preflight // true' "$manifest")
-    full_variants=$(jq -r '.full_variants // true' "$manifest")
     preflight_hook=$(bundle_optional_string "$manifest" '.preflight_hook')
     pre_activate_hook=$(bundle_optional_string "$manifest" '.pre_activate_hook')
     runtime_hook=$(bundle_optional_string "$manifest" '.runtime_hook')
@@ -513,7 +512,7 @@ bundle_run() {
 
     tmpdir_run=$(mktemp -d)
     pretest_resolv="$tmpdir_run/resolv.conf.pretest"
-    cat /etc/resolv.conf > "$pretest_resolv" 2>/dev/null || true
+    cat /etc/resolv.conf >"$pretest_resolv" 2>/dev/null || true
     default_if=$(ip -4 route show default 2>/dev/null | awk '/^default / {print $5; exit}')
     if [[ -n "$default_if" ]] && command -v nmcli >/dev/null 2>&1; then
       mapfile -t pretest_dns < <(
@@ -544,8 +543,8 @@ bundle_run() {
     export NIXOS_ASSIST_HOST="$host"
 
     run_hook "$bundle" "$preflight_hook" 'preflight'
-    [[ -z $("$base_git" -C "$root" status --porcelain=v1 --untracked-files=all) ]] \
-      || die 'preflight hook dirtied the repository; hooks must leave source untouched'
+    [[ -z $("$base_git" -C "$root" status --porcelain=v1 --untracked-files=all) ]] ||
+      die 'preflight hook dirtied the repository; hooks must leave source untouched'
 
     run "$base_git" -C "$root" apply --check "$patch"
     section 'apply patch'
@@ -560,8 +559,10 @@ bundle_run() {
     fi
 
     rollback_fingerprint=$(
-      { "$base_git" -C "$root" diff --binary HEAD;
-        "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all; } |
+      {
+        "$base_git" -C "$root" diff --binary HEAD
+        "$base_git" -C "$root" status --porcelain=v1 --untracked-files=all
+      } |
         sha256sum | cut -d' ' -f1
     )
     run "$base_git" -C "$root" diff --check
@@ -583,19 +584,10 @@ bundle_run() {
     # store constraint with the no-IFD correctness invariant above.
     run_optional 'read-only flake diagnostic (non-authoritative)' \
       nix flake check --no-build \
-        --no-eval-cache \
-        --option allow-import-from-derivation false \
-        --no-update-lock-file \
-        --no-write-lock-file
-    if [[ "$full_variants" == true && -f scripts/check-variants.sh ]]; then
-      run bash -n scripts/check-variants.sh
-      run nix run \
-        --no-eval-cache \
-        --option allow-import-from-derivation false \
-        --no-update-lock-file \
-        --no-write-lock-file \
-        .#check-variants
-    fi
+      --no-eval-cache \
+      --option allow-import-from-derivation false \
+      --no-update-lock-file \
+      --no-write-lock-file
 
     section 'build exact system closure'
     run nix build \
@@ -636,7 +628,7 @@ bundle_run() {
       --arg previous "$previous_system" --arg head "$base_head" --arg branch "$base_branch" \
       --arg report "$report" --arg timestamp "$(date --iso-8601=seconds)" \
       '{schema:1,name:$name,bundle:$bundle,target_system:$target,previous_system:$previous,base_head:$head,branch:$branch,report:$report,timestamp:$timestamp}' \
-      > "$root/.git/nixos-assist/last-success.json"
+      >"$root/.git/nixos-assist/last-success.json"
     chmod 600 "$root/.git/nixos-assist/last-success.json"
     echo 'PASS: exact built closure test-activated and runtime validation passed.'
     echo 'Nothing was made boot-persistent and nothing was committed.'
@@ -664,7 +656,7 @@ postboot() {
 
   mkdir -p "$OUTPUT_DIR"
   report="$OUTPUT_DIR/nixos-postboot-$(jq -r '.name' "$state")-$(stamp).txt"
-  : > "$report"
+  : >"$report"
   chmod 600 "$report"
   {
     section 'postboot verification'
@@ -672,7 +664,8 @@ postboot() {
     [[ "$current" == "$target" ]] || die 'booted system is not the previously tested closure'
     assert_failed_units "$manifest"
     export NIXOS_ASSIST_REPO="$root" NIXOS_ASSIST_BUNDLE="$bundle" NIXOS_ASSIST_REPORT="$report"
-    export NIXOS_ASSIST_TARGET_SYSTEM="$target" NIXOS_ASSIST_HOST="$(bundle_optional_string "$manifest" '.host')"
+    NIXOS_ASSIST_HOST=$(bundle_optional_string "$manifest" '.host')
+    export NIXOS_ASSIST_TARGET_SYSTEM="$target" NIXOS_ASSIST_HOST
     run_hook "$bundle" "$hook" 'postboot'
     echo 'PASS: postboot verification passed.'
   } 2>&1 | tee "$report"
@@ -680,13 +673,15 @@ postboot() {
 }
 
 main() {
-  (($#)) || { usage; exit 2; }
+  (($#)) || {
+    usage; exit 2
+  }
   local cmd=$1
   shift
   case "$cmd" in
     doctor) doctor ;;
     report) write_report "${1:-generic}" ;;
-    handoff|snapshot) make_handoff "${1:-generic}" ;;
+    handoff | snapshot) make_handoff "${1:-generic}" ;;
     gc-plan) gc_plan ;;
     bundle-run)
       (($# == 1)) || die 'bundle-run requires exactly one bundle directory'
@@ -696,7 +691,7 @@ main() {
       (($# <= 1)) || die 'postboot accepts at most one bundle directory'
       postboot "${1:-}"
       ;;
-    -h|--help|help) usage ;;
+    -h | --help | help) usage ;;
     *) die "unknown command: $cmd" ;;
   esac
 }

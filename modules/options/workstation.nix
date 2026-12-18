@@ -1,14 +1,5 @@
 {lib, ...}: let
   inherit (lib) mkOption types;
-  choices = import ../../lib/choices.nix;
-  supportedChoiceNames = set:
-    builtins.attrNames (lib.filterAttrs (_: choice: choice.status == "supported") set);
-  selectableBarNames = set:
-    builtins.attrNames (lib.filterAttrs (_: choice:
-        choice.status
-        == "supported"
-        || (choice.status == "experimental" && (choice.selectable or false)))
-      set);
 in {
   options.workstation = {
     user.name = mkOption {
@@ -31,21 +22,12 @@ in {
       description = "Public DNS hostname for the self-hosted Anki HTTPS endpoint.";
     };
 
-    desktop = {
-      environment = mkOption {
-        type = types.enum (supportedChoiceNames choices.desktops);
-        description = "Supported desktop/window-manager selection.";
-      };
-
-      bar = mkOption {
-        type = types.enum (selectableBarNames choices.hyprlandBars);
-        description = "Hyprland shell/bar selection; selectable experimental entries are explicit opt-ins.";
-      };
-
-      waybarTheme = mkOption {
-        type = types.enum (supportedChoiceNames choices.waybarThemes);
-        description = "Waybar configuration variant.";
-      };
+    desktop.bar = mkOption {
+      type = types.enum [
+        "quickshell"
+        "waybar"
+      ];
+      description = "Hyprland bar. Waybar is the fallback for the Instrument trial tools.";
     };
 
     appearance = {
@@ -71,48 +53,14 @@ in {
       };
     };
 
-    apps = {
-      terminal = mkOption {
-        type = types.enum (supportedChoiceNames choices.terminals);
-        description = "Default terminal selection.";
-      };
-
-      editor = mkOption {
-        type = types.enum (supportedChoiceNames choices.editors);
-        description = "Default editor selection.";
-      };
-
-      browser = mkOption {
-        type = types.enum (supportedChoiceNames choices.browsers);
-        description = "Default browser selection.";
-      };
-
-      fileManager = mkOption {
-        type = types.enum (supportedChoiceNames choices.fileManagers);
-        description = "Default terminal file manager selection.";
-      };
-
-      shell = mkOption {
-        type = types.enum (supportedChoiceNames choices.shells);
-        description = "Login shell selection.";
-      };
-    };
-
     features.gaming = mkOption {
       type = types.bool;
-      description = "Whether gaming support is included in the host configuration.";
+      description = "Whether gaming support (Steam, GeForce NOW, MangoHud, Flatpak) is enabled.";
     };
 
-    hardware = {
-      videoDriver = mkOption {
-        type = types.enum (supportedChoiceNames choices.videoDrivers);
-        description = "GPU driver module selection.";
-      };
-
-      bluetooth = mkOption {
-        type = types.bool;
-        description = "Whether Bluetooth hardware support is enabled.";
-      };
+    hardware.bluetooth = mkOption {
+      type = types.bool;
+      description = "Whether Bluetooth hardware support is enabled.";
     };
 
     keyboard = mkOption {

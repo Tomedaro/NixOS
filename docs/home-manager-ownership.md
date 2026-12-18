@@ -11,10 +11,9 @@ Active `home-manager.sharedModules` transport has been eliminated.
 - `hosts/Singularity/default.nix` owns the concrete `daniil@Singularity` Home
   Manager installation compatibility baseline (`home.stateVersion = "26.05"`).
 - `users/daniil/default.nix` is the reusable Home Manager entrypoint for Daniil.
-  Its constructor accepts the user-facing choice catalog and selections plus
-  the explicit editor, desktop, Spicetify, Thunderbird, and pinned personal
-  package dependencies, then returns a `homeManager`-class module. It deliberately
-  does not set
+  Its constructor accepts only pinned package and module dependencies (editor,
+  Spicetify, Thunderbird, desktop apps, personal packages) and returns a
+  `homeManager`-class module. It deliberately does not set
   `home.stateVersion`, username, UID, or home directory.
 
 Pinned Home Manager's NixOS integration derives username, UID (when defined),
@@ -22,62 +21,50 @@ and home directory from the corresponding NixOS user.
 
 ## Explicit user composition
 
-No repository module assigns `home-manager.sharedModules`. The NixOS integration
-assertion and the flake's structural boundary check both reject its
-reintroduction. Personal modules must be selected by a concrete user's
-composition root rather than silently applied to every managed account.
+No repository module assigns `home-manager.sharedModules`; an assertion in
+`modules/core/users.nix` rejects its reintroduction. Personal modules must be
+selected by a concrete user's composition root rather than silently applied to
+every managed account.
 
 The extracted CLI user layer now includes Starship, tmux, lazygit, Cava,
 direnv, and btop as `homeManager`-class modules imported directly by
 `users/daniil/default.nix`. There is no longer an assertion limiting Home Manager
 to one managed user; each account must compose its own personal features.
 
-Supported terminal, editor, terminal file-manager, and shell choices expose a
-user-side module constructor in `lib/choices.nix`. The concrete host binds the
-selection values and exact external dependencies; `users/daniil/default.nix`
-selects and imports the resulting Home Manager modules. This keeps the choice
-catalog shared without giving reusable user modules `osConfig`, general flake
-`inputs`, or Home Manager `extraSpecialArgs`.
+`users/daniil/default.nix` imports Kitty, Nixvim, Yazi, Zsh and the Hyprland
+desktop directly; all are `homeManager`-class modules with no empty NixOS
+wrapper. Settings that the host decides (bar, wallpapers, clock format, gaming)
+are read from `osConfig.workstation.*`, the typed options in
+`modules/options/workstation.nix`. Pinned packages and flake modules are passed
+as explicit constructor arguments; user modules never receive general flake
+`inputs` or Home Manager `extraSpecialArgs`.
 
-The supported user-side implementations—Kitty, Nixvim, Yazi, and Zsh—are
-explicitly `homeManager`-class modules. Choices have no empty NixOS wrapper.
+The user root sets `EDITOR`, `VISUAL`, `BROWSER`, and `TERMINAL`. The Zen Beta
+package and its FirefoxPWA native-messaging integration remain system-owned
+through `modules/programs/browser/zen-beta/system.nix` and the typed internal
+package channel. Browser profile modules are not composed; mutable profile
+adoption is a distinct deferred boundary. See `docs/browser-ownership.md`.
 
-The user root now owns `EDITOR`, `VISUAL`, `BROWSER`, and `TERMINAL`. Values are
-still derived from the typed choice catalog. The selected Zen Beta package and
-its FirefoxPWA native-messaging integration remain system-owned through the
-browser choice's explicit NixOS module and typed internal package channel.
-Browser profile modules are not composed; mutable profile adoption is a distinct
-deferred boundary. See `docs/browser-ownership.md`.
+Nixvim receives only its platform package collection and the nvix snacks module
+it re-imports without image-preview tools; Zsh receives only the pinned
+`dev-shells` path used by its template aliases.
 
-Nixvim receives only its platform package collection, the nvix snacks module it
-re-imports without image-preview tools, and the selected terminal; Zsh receives
-only the pinned `dev-shells` path used by its template aliases.
+Hyprland keeps its display-manager, window-manager, package and service policy
+in `modules/desktop/hyprland/system.nix`, while its personal configuration is
+composed by `users/daniil/default.nix`. The Hyprland user module imports the bar
+named by `workstation.desktop.bar` (quickshell, or Waybar with its minimal
+configuration).
 
-Supported desktops now expose both sides of their ownership boundary in the
-choice catalog. Hyprland retains NixOS modules for display-manager,
-window-manager, package, and service policy, while its personal configuration
-is composed by `users/daniil/default.nix`. Supported Waybar and its minimal
-configuration are user-only choice constructors. The selected desktop
-receives only the concrete bar, theme, application, appearance, and localization
-values its Home Manager constructor needs.
-
-Gruvbox was already entirely personal configuration despite being transported
-through a NixOS wrapper. It is now a direct `homeManager`-class module.
-Hyprland wallpaper/configuration files, variables, idle/lock behavior, Rofi,
-SwayNotificationCenter, Waybar, and wlogout are likewise user-owned.
-
-The former `workstationSelections` import-time escape hatch is removed. Desktop,
-bar, and Waybar-theme selection now occurs in explicit user composition; system
-selection still uses the typed desktop catalog. Legacy, experimental, and pending
-alternatives remain dormant and are not silently legitimized by their explicit
-ownership split.
+Gruvbox is a direct `homeManager`-class module. Hyprland wallpaper/configuration
+files, variables, idle/lock behavior, Rofi, SwayNotificationCenter, Waybar, and
+wlogout are likewise user-owned.
 
 MangoHud is a direct `homeManager`-class module at
-`modules/programs/games/mangohud.nix`. Daniil's root imports it only when its
-explicit `userSelections.games` is true. Singularity passes the same gaming
-choice to both system and user composition. Steam, GameMode, Gamescope,
-graphics, firewall, and gaming package policy remain in the system module.
-MangoHud's settings, session-wide integration, and MPV override are preserved.
+`modules/programs/games/mangohud.nix`. Daniil's root imports it only when
+`osConfig.workstation.features.gaming` is true; the same option gates Steam,
+GameMode, Gamescope, Flatpak, GeForce NOW and the gaming package policy on the
+system side. MangoHud's settings, session-wide integration, and MPV override are
+preserved.
 
 GeForce NOW launches its official Flatpak directly on Wayland, with its bundled
 Gamescope path disabled. The launcher temporarily sets the selected monitor
@@ -87,14 +74,6 @@ declarative Hyprland state; the next launch also recovers interrupted sessions.
 Other monitors retain their geometry and bit depth during the session.
 GFN no longer depends on the host Gamescope package, security wrapper, or socket
 bridge. Steam's Gamescope configuration is unchanged.
-
-B4C validation evaluates a temporary second Home Manager user, checks that
-Daniil's personal payloads do not appear there, and tests that injecting a shared
-module fails the new ownership assertion. It also evaluates standalone Daniil
-composition with gaming enabled and disabled under an alternate identity.
-These probes add no real account. They do not claim full multi-user runtime
-isolation: host-global packages, services, and Nix access policy remain shared
-system decisions.
 
 On NixOS, these extracted modules now receive Home Manager's `pkgs` argument.
 Singularity currently sets `home-manager.useGlobalPkgs = true`, so this is the same

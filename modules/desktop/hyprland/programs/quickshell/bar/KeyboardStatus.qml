@@ -10,7 +10,14 @@ Scope {
     readonly property bool busy: action.running
 
     function unavailable(message: string): var {
-        return { status: "unavailable", message: message, activeProfile: "", label: "", profiles: [], devices: [] };
+        return {
+            status: "unavailable",
+            message: message,
+            activeProfile: "",
+            label: "",
+            profiles: [],
+            devices: []
+        };
     }
     function receive(line: string): void {
         try {
@@ -51,8 +58,12 @@ Scope {
     }
     Process {
         id: action
-        stdout: StdioCollector { id: actionOutput }
-        stderr: StdioCollector { id: actionErrors }
+        stdout: StdioCollector {
+            id: actionOutput
+        }
+        stderr: StdioCollector {
+            id: actionErrors
+        }
         onExited: (code, status) => {
             if (code === 0 && status === 0 && actionOutput.text.trim())
                 root.receive(actionOutput.text);

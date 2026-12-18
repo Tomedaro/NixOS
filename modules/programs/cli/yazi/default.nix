@@ -1,4 +1,4 @@
-{...}: {
+_: {
   _class = "homeManager";
   programs.yazi = {
     enable = true;

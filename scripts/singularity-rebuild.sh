@@ -7,7 +7,7 @@ if [[ "${1:-}" == --update ]]; then
   shift
 fi
 case "${1:-}" in
-  -h|--help)
+  -h | --help)
     if ((update)); then
       echo 'Usage: sysup [INPUT ...]'
       echo 'Update all floating inputs (or selected names), build, and switch immediately.'
@@ -20,7 +20,7 @@ case "${1:-}" in
     exit 0
     ;;
 esac
-if ((!update && $#)); then
+if ((! update && $#)); then
   echo 'Usage: rebuild (use sysup to update dependencies)' >&2
   exit 2
 fi
@@ -38,11 +38,15 @@ fi
 flake="${REBUILD_FLAKE:-$HOME/NixOS}"
 host="${REBUILD_HOST:-Singularity}"
 home_unit="home-manager-${REBUILD_USER:-$USER}.service"
-[[ -f "$flake/flake.nix" ]] || { echo "Missing configuration: $flake/flake.nix" >&2; exit 1; }
+[[ -f "$flake/flake.nix" ]] || {
+  echo "Missing configuration: $flake/flake.nix" >&2; exit 1
+}
 
 # Shared by rebuild, updates and advanced bundle tests; held through activation.
 exec 9>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/nixos-rebuild.lock"
-flock -n 9 || { echo 'Another rebuild or maintenance operation is running.' >&2; exit 1; }
+flock -n 9 || {
+  echo 'Another rebuild or maintenance operation is running.' >&2; exit 1
+}
 
 update_args=()
 backup=''
@@ -72,7 +76,7 @@ home_manager_error() {
 unset NH_ASK
 printf 'Configuration: %s (%s)\n' "$flake" "$host"
 if nh os switch --hostname "$host" --diff always "${update_args[@]}" \
-    --no-update-lock-file --no-write-lock-file "$flake"; then
+  --no-update-lock-file --no-write-lock-file "$flake"; then
   :
 else
   result=$?
@@ -106,6 +110,6 @@ fi
 
 echo 'Activated successfully: system and Home Manager.'
 if [[ -e /run/booted-system/kernel && -e /run/current-system/kernel &&
-      ! /run/booted-system/kernel -ef /run/current-system/kernel ]]; then
+  ! /run/booted-system/kernel -ef /run/current-system/kernel ]]; then
   echo 'Reboot when convenient to use the new kernel.'
 fi

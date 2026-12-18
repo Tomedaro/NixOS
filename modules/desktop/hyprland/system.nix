@@ -1,7 +1,5 @@
 {
-  config,
   inputs,
-  lib,
   pkgs,
   ...
 }: let
@@ -10,8 +8,8 @@
   monitorBrightness = pkgs.callPackage ./scripts/monitor-brightness.nix {inherit hyprlandPackage;};
 in {
   # Hyprland's pinned Mesa userspace must match the drivers loaded at runtime.
-  # Keep 64-bit and Steam/Proton 32-bit drivers together, and only affect Intel+Hyprland.
-  hardware.graphics = lib.mkIf (config.workstation.hardware.videoDriver == "intel") {
+  # Keep 64-bit and Steam/Proton 32-bit drivers together.
+  hardware.graphics = {
     package = hyprlandPkgs.mesa;
     package32 = hyprlandPkgs.pkgsi686Linux.mesa;
   };

@@ -1,11 +1,12 @@
-{clock24h}: {
+{
   lib,
   osConfig,
   pkgs,
   ...
 }: let
   bar = import ./package.nix {
-    inherit lib pkgs clock24h;
+    inherit lib pkgs;
+    inherit (osConfig.workstation.localization) clock24h;
     hyprlandPackage = osConfig.programs.hyprland.package;
     keyboardPolicy = osConfig.workstation.keyboard;
   };

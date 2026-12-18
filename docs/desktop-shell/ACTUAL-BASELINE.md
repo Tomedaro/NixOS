@@ -94,7 +94,7 @@ Paths below are relative to `modules/desktop/hyprland` unless otherwise stated.
 
 | Concern | Source and responsibility |
 |---|---|
-| Bar choice | `default.nix` imports the selected bar via the existing choice registry. Host defaults are in `hosts/Singularity/variables.nix`. Waybar and Quickshell must not simultaneously own the desktop bars. |
+| Bar choice | `default.nix` imports the bar named by `workstation.desktop.bar`, set in `hosts/Singularity/default.nix`. Waybar and Quickshell must not simultaneously own the desktop bars. |
 | Quickshell | `programs/quickshell/package.nix` packages the launcher, IPC toggle, preview, isolated checks, bar/preset trial and standalone layout trial. `shell.qml` is the bar entrypoint; `preview.qml` and `gallery/Gallery.qml` provide the gallery. `Theme.qml.in` is generated from shared values. `components/` contains shared controls and hover help. |
 | Bar state | `HyprlandState.qml` adapts compositor events; `bar/` contains audio, media, connectivity, system and privacy status. Existing PipeWire, MPRIS, NetworkManager and BlueZ remain service owners. Idle-inhibition request state is shared across output panels and resets when the bar hides; malformed or unavailable SwayNC subscription state is displayed as unavailable. Advanced audio opens pavucontrol rather than implementing another mixer; detached application launches use a user application scope. |
 | Keyboard layouts | `keyboard-policy.nix`, `keyboard.nix` and `scripts/keyboard.{nix,py}` own policy, generated configuration and the bar-independent session controller. `programs/quickshell/bar/Keyboard{Status,Control}.qml` observe it and provide direct selection; they do not own a second layout state. |

@@ -85,8 +85,8 @@ hardware configuration and explicit machine-specific storage/network facts.
 
 `Singularity` is currently the only registered real host. Additional machines
 will be added as explicit `nixosConfigurations.<HostName>` entries after their
-own hardware/install facts are created. Support variants such as alternate
-editors/desktops are tests, not additional hosts.
+own hardware/install facts are created. The `variant-*` flake checks evaluate
+alternatives (Waybar bar, gaming disabled); they are not additional hosts.
 
 ### Rebuilding
 

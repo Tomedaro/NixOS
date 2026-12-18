@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1"; # unstable Nixpkgs
 
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     javaVersion = 25; # Change this value to update the whole stack
 
     supportedSystems = [
@@ -23,7 +23,7 @@
           }
       );
   in {
-    overlays.default = final: prev: let
+    overlays.default = _final: prev: let
       jdk = prev."jdk${toString javaVersion}";
     in {
       gradle = prev.gradle.override {java = jdk;};
