@@ -33,12 +33,15 @@ it does not reboot automatically.
 
 ## Recovery
 
-A live switch can fail or produce an unusable session. Keep earlier system
-profile generations and select a previous working entry in the boot menu if
-necessary. From a working shell, `sudo nixos-rebuild switch --rollback` switches
-to the previous generation. A retained store GC root alone does not guarantee a
-boot-menu entry; do not delete existing roots or generations as part of routine
-rebuilding. Rollback does not revert source edits or mutable application data.
+A live switch can fail or produce an unusable session. Select a previous working
+entry in the boot menu if necessary. From a working shell,
+`sudo nixos-rebuild switch --rollback` switches to the previous generation.
+Rollback does not revert source edits or mutable application data.
+
+A weekly `nh clean` keeps the newest two generations of every profile, removes
+stale GC roots such as old `result` links (direnv roots stay), then collects
+garbage. After a risky change, reboot into the new generation before the next
+weekly run so the previous one remains a working fallback.
 
 ## Explicit dependency updates
 

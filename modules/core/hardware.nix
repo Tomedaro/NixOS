@@ -1,7 +1,4 @@
-{
-  config,
-  ...
-}: let
+{config, ...}: let
   hostname = config.networking.hostName;
   bluetoothSupport = config.workstation.hardware.bluetooth;
 in {

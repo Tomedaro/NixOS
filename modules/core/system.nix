@@ -63,12 +63,13 @@ in {
       use-xdg-base-directories = false;
     };
     optimise.automatic = true;
-    # Collect unreachable store objects automatically, but never prune bootable
-    # system generations by age. Keep explicit, verified GRUB rollback entries.
-    gc = {
-      automatic = true;
-      options = "";
-    };
+    # Old generations and stale GC roots are pruned by nh (modules/core/nh.nix).
+    gc.automatic = false;
+    # Flakes pin nixpkgs; legacy channels are unused.
+    channel.enable = false;
+    # Keep the desktop responsive while the daemon builds.
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
     package = pkgs.nix;
   };
   time.timeZone = "${timezone}";
