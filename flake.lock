@@ -1023,15 +1023,15 @@
       "locked": {
         "lastModified": 1797448389,
         "narHash": "sha256-nY0FtHUf491tqdqj1zc6Rd6Muy/4JUZr8Nmdv8a+NTw=",
-        "ref": "refs/heads/refactor/task-initiation-boundaries",
+        "owner": "Tomedaro",
+        "repo": "perseverance-ai",
         "rev": "0c8546fe7dc40b136bc4bac0529262a4d32b5d9d",
-        "revCount": 247,
-        "type": "git",
-        "url": "file:///home/daniil/perseverance-ai"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "file:///home/daniil/perseverance-ai"
+        "owner": "Tomedaro",
+        "repo": "perseverance-ai",
+        "type": "github"
       }
     },
     "pre-commit-hooks": {
