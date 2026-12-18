@@ -1,7 +1,7 @@
 # Cheap source checks plus evaluation-only variants. Security and exposure
 # policy lives in modules/policy.nix as NixOS assertions, so evaluating any
-# host below already enforces it. Formatting and linting (Nix, shell) run in
-# treefmt (parts/dev.nix).
+# host below already enforces it. Formatting and linting (Nix, shell, Lua, QML,
+# Python) run in treefmt (parts/dev.nix).
 {
   lib,
   self,

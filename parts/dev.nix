@@ -14,10 +14,13 @@
         shfmt.enable = true;
         stylua.enable = true;
         qmlformat.enable = true;
+        ruff-check.enable = true;
+        ruff-format.enable = true;
       };
       settings.formatter = {
         # Lint fixes first, then layout, so one pass is idempotent.
         alejandra.priority = 1;
+        ruff-format.priority = 1;
         shellcheck = {
           includes = ["scripts/nixos-assist"];
           # direnv's `use flake` files are not standalone shell scripts.

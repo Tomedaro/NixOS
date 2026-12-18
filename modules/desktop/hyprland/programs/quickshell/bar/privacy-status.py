@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Observe PipeWire's read-only object stream and report active capture clients."""
+
 import codecs
 import json
 import signal
@@ -16,6 +17,7 @@ def truth(value):
 
 def apply_updates(objects, batch):
     """Return the graph after a batch, retaining fields omitted by monitor deltas."""
+
     def merge(old, update):
         result = dict(old)
         for key, value in update.items():
@@ -33,7 +35,9 @@ def apply_updates(objects, batch):
         if not isinstance(obj, dict) or "id" not in obj:
             continue
         node_id = obj["id"]
-        if ("info" in obj and obj["info"] is None) or ("props" in obj and obj["props"] is None):
+        if ("info" in obj and obj["info"] is None) or (
+            "props" in obj and obj["props"] is None
+        ):
             result.pop(node_id, None)
         else:
             result[node_id] = merge(result.get(node_id, {}), obj)
@@ -52,14 +56,23 @@ def describe(objects):
     # running Hyprland screencast source is not evidence that capture is safe.
     for node_id, obj in objects.items():
         p = props(obj)
-        if (obj.get("type", "").endswith(":Node")
-                and (obj.get("info") or {}).get("state") == "running"
-                and str(p.get("node.name", "")).startswith("xdph-streaming-")):
-            consumers = [objects.get(link.get("input-node-id"), {}) for link in links
-                         if link.get("output-node-id") == node_id]
-            if not any(str(props(consumer).get("media.class", "")).startswith("Stream/Input/Video")
-                       and (consumer.get("info") or {}).get("state") == "running"
-                       for consumer in consumers):
+        if (
+            obj.get("type", "").endswith(":Node")
+            and (obj.get("info") or {}).get("state") == "running"
+            and str(p.get("node.name", "")).startswith("xdph-streaming-")
+        ):
+            consumers = [
+                objects.get(link.get("input-node-id"), {})
+                for link in links
+                if link.get("output-node-id") == node_id
+            ]
+            if not any(
+                str(props(consumer).get("media.class", "")).startswith(
+                    "Stream/Input/Video"
+                )
+                and (consumer.get("info") or {}).get("state") == "running"
+                for consumer in consumers
+            ):
                 screen_unknown = True
 
     for node_id, obj in objects.items():
@@ -74,11 +87,19 @@ def describe(objects):
             continue
         client = objects.get(int(p.get("client.id", -1)), {})
         cp = props(client)
-        name = str(p.get("application.name") or cp.get("application.name") or
-                   p.get("pipewire.access.portal.app_id") or cp.get("pipewire.access.portal.app_id") or
-                   p.get("node.name") or "Unknown application")
-        if audio and (truth(p.get("stream.monitor")) or name.lower() == "cava" or
-                      str(p.get("node.name", "")).lower() == "cava"):
+        name = str(
+            p.get("application.name")
+            or cp.get("application.name")
+            or p.get("pipewire.access.portal.app_id")
+            or cp.get("pipewire.access.portal.app_id")
+            or p.get("node.name")
+            or "Unknown application"
+        )
+        if audio and (
+            truth(p.get("stream.monitor"))
+            or name.lower() == "cava"
+            or str(p.get("node.name", "")).lower() == "cava"
+        ):
             continue
         sources = []
         for link in links:
@@ -92,7 +113,11 @@ def describe(objects):
             uncertain = not sources
             for source, port in sources:
                 source_class = str(source.get("media.class", ""))
-                if truth(port.get("port.monitor")) or source_class.startswith("Audio/Sink") or truth(source.get("stream.monitor")):
+                if (
+                    truth(port.get("port.monitor"))
+                    or source_class.startswith("Audio/Sink")
+                    or truth(source.get("stream.monitor"))
+                ):
                     continue
                 if source_class.startswith("Audio/Source"):
                     found = True
@@ -108,12 +133,37 @@ def describe(objects):
             for source, _ in sources:
                 # Portal/compositor screen streams identify their role or name;
                 # hardware cameras are explicitly excluded rather than called screens.
-                details = " ".join(str(source.get(k, "")) for k in (
-                    "media.class", "media.role", "media.name", "node.name", "node.description",
-                    "device.api", "device.name", "application.name", "factory.name")).lower()
-                if any(word in details for word in ("camera", "webcam", "v4l2", "libcamera")):
+                details = " ".join(
+                    str(source.get(k, ""))
+                    for k in (
+                        "media.class",
+                        "media.role",
+                        "media.name",
+                        "node.name",
+                        "node.description",
+                        "device.api",
+                        "device.name",
+                        "application.name",
+                        "factory.name",
+                    )
+                ).lower()
+                if any(
+                    word in details
+                    for word in ("camera", "webcam", "v4l2", "libcamera")
+                ):
                     continue
-                if any(word in details for word in ("screen", "screencast", "screen-cast", "monitor", "window", "xdg-desktop-portal", "xdph-streaming-")):
+                if any(
+                    word in details
+                    for word in (
+                        "screen",
+                        "screencast",
+                        "screen-cast",
+                        "monitor",
+                        "window",
+                        "xdg-desktop-portal",
+                        "xdph-streaming-",
+                    )
+                ):
                     found = True
                 else:
                     uncertain = True
@@ -121,14 +171,23 @@ def describe(objects):
                 screens.add(name)
             elif uncertain:
                 screen_unknown = True
-    return {"available": True, "screens": sorted(screens), "microphones": sorted(microphones),
-            "screenUnknown": screen_unknown, "micUnknown": mic_unknown}
+    return {
+        "available": True,
+        "screens": sorted(screens),
+        "microphones": sorted(microphones),
+        "screenUnknown": screen_unknown,
+        "micUnknown": mic_unknown,
+    }
 
 
 def main():
-    child = subprocess.Popen(["pw-dump", "--monitor"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    child = subprocess.Popen(
+        ["pw-dump", "--monitor"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    )
+
     def stop(_signal, _frame):
         raise SystemExit(0)
+
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
     objects = {}
@@ -160,8 +219,18 @@ def main():
         if child.poll() is None:
             child.terminate()
         child.wait()
-        print(json.dumps({"available": False, "screens": [], "microphones": [],
-                          "screenUnknown": False, "micUnknown": False}), flush=True)
+        print(
+            json.dumps(
+                {
+                    "available": False,
+                    "screens": [],
+                    "microphones": [],
+                    "screenUnknown": False,
+                    "micUnknown": False,
+                }
+            ),
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

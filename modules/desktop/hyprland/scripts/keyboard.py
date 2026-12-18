@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Session-scoped, serialized Hyprland keyboard layout controller."""
+
 import fcntl
 import hashlib
 import json
@@ -25,22 +26,29 @@ class KeyboardError(Exception):
 class Hyprland:
     def run(self, *args):
         try:
-            result = subprocess.run([HYPRCTL, *args], capture_output=True, text=True,
-                                    timeout=TIMEOUT, check=False)
+            result = subprocess.run(
+                [HYPRCTL, *args],
+                capture_output=True,
+                text=True,
+                timeout=TIMEOUT,
+                check=False,
+            )
         except (OSError, subprocess.TimeoutExpired) as exc:
-            raise KeyboardError("hyprctl failed: %s" % exc) from exc
+            raise KeyboardError(f"hyprctl failed: {exc}") from exc
         if result.returncode:
-            raise KeyboardError("hyprctl failed: %s" % (result.stderr.strip() or result.stdout.strip()))
+            raise KeyboardError(
+                "hyprctl failed: %s" % (result.stderr.strip() or result.stdout.strip())
+            )
         return result.stdout
 
     def devices(self):
         try:
             devices = json.loads(self.run("-j", "devices"))["keyboards"]
             if not isinstance(devices, list):
-                raise ValueError("keyboards is not a list")
+                raise TypeError("keyboards is not a list")
             return devices
         except (ValueError, KeyError, TypeError) as exc:
-            raise KeyboardError("invalid Hyprland devices response: %s" % exc) from exc
+            raise KeyboardError(f"invalid Hyprland devices response: {exc}") from exc
 
     def index(self, device):
         index = device.get("active_layout_index")
@@ -49,7 +57,9 @@ class Hyprland:
     def select(self, name, index):
         result = self.run("switchxkblayout", name, str(index)).strip()
         if result != "ok":
-            raise KeyboardError("cannot switch %s: %s" % (name, result or "empty response"))
+            raise KeyboardError(
+                "cannot switch {}: {}".format(name, result or "empty response")
+            )
 
 
 class Controller:
@@ -83,9 +93,14 @@ class Controller:
                 os.unlink(path)
 
     def publish(self, status, message, devices):
-        snapshot = {"status": status, "message": message, "activeProfile": self.profile,
-                    "label": self.profiles[self.profile]["short"],
-                    "profiles": self.policy["profiles"], "devices": devices}
+        snapshot = {
+            "status": status,
+            "message": message,
+            "activeProfile": self.profile,
+            "label": self.profiles[self.profile]["short"],
+            "profiles": self.policy["profiles"],
+            "devices": devices,
+        }
         if snapshot != self.snapshot:
             self.snapshot = snapshot
             self.revision += 1
@@ -104,11 +119,12 @@ class Controller:
         for field, wanted in expected.items():
             value = device.get(field)
             if not isinstance(value, str):
-                return "%s: missing XKB %s metadata" % (name or "keyboard", field)
+                return "{}: missing XKB {} metadata".format(name or "keyboard", field)
             actual = [part.strip() for part in value.split(",")]
             if actual != wanted:
-                return "%s: XKB %s mismatch (expected %s, got %s)" % (
-                    name or "keyboard", field, ",".join(wanted), value)
+                return "{}: XKB {} mismatch (expected {}, got {})".format(
+                    name or "keyboard", field, ",".join(wanted), value
+                )
         return None
 
     def reconcile(self):
@@ -140,16 +156,31 @@ class Controller:
                 for device in devices:
                     config_error = self.configuration_error(device)
                     index = self.adapter.index(device)
-                    in_sync = bool(device.get("name")) and not config_error and index == expected
-                    result.append({"name": device.get("name", ""),
-                                   "active_keymap": device.get("active_keymap", ""),
-                                   "active_layout_index": index, "expectedIndex": expected,
-                                   "inSync": in_sync})
+                    in_sync = (
+                        bool(device.get("name"))
+                        and not config_error
+                        and index == expected
+                    )
+                    result.append(
+                        {
+                            "name": device.get("name", ""),
+                            "active_keymap": device.get("active_keymap", ""),
+                            "active_layout_index": index,
+                            "expectedIndex": expected,
+                            "inSync": in_sync,
+                        }
+                    )
                     if config_error:
                         errors.append(config_error)
                     elif not in_sync:
-                        errors.append("%s did not reach layout %s" % (device.get("name") or "keyboard", expected))
-                return self.publish("error" if errors else "ready", "; ".join(errors), result)
+                        errors.append(
+                            "{} did not reach layout {}".format(
+                                device.get("name") or "keyboard", expected
+                            )
+                        )
+                return self.publish(
+                    "error" if errors else "ready", "; ".join(errors), result
+                )
             except (KeyboardError, OSError, ValueError, KeyError) as exc:
                 return self.publish("error", str(exc), [])
 
@@ -160,15 +191,17 @@ class Controller:
                 self.profile = ids[(ids.index(self.profile) + 1) % len(ids)]
             elif action == "select":
                 if profile not in self.profiles:
-                    return self.publish("error", "unknown profile: %s" % profile, [])
+                    return self.publish("error", f"unknown profile: {profile}", [])
                 self.profile = profile
             elif action != "status":
-                return self.publish("error", "unknown command: %s" % action, [])
+                return self.publish("error", f"unknown command: {action}", [])
             if action != "status":
                 try:
                     self.persist()
                 except OSError as exc:
-                    return self.publish("error", "cannot persist keyboard state: %s" % exc, [])
+                    return self.publish(
+                        "error", f"cannot persist keyboard state: {exc}", []
+                    )
             return self.reconcile()
 
 
@@ -176,7 +209,9 @@ def runtime_paths():
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
     if not runtime or not signature or "/" in signature or signature in (".", ".."):
-        raise KeyboardError("XDG_RUNTIME_DIR and a valid HYPRLAND_INSTANCE_SIGNATURE are required")
+        raise KeyboardError(
+            "XDG_RUNTIME_DIR and a valid HYPRLAND_INSTANCE_SIGNATURE are required"
+        )
     digest = hashlib.sha256(signature.encode()).hexdigest()[:24]
     directory = os.path.join(runtime, "instrument-keyboard-" + digest)
     os.makedirs(directory, mode=0o700, exist_ok=True)
@@ -213,11 +248,15 @@ class Handler(socketserver.StreamRequestHandler):
                             controller.changed.wait(timeout=15)
                         snapshot, revision = controller.snapshot, controller.revision
                     if snapshot is not None:
-                        self.wfile.write((json.dumps(snapshot, ensure_ascii=False) + "\n").encode())
+                        self.wfile.write(
+                            (json.dumps(snapshot, ensure_ascii=False) + "\n").encode()
+                        )
                         self.wfile.flush()
             else:
                 snapshot = controller.command(action, request.get("profile"))
-                self.wfile.write((json.dumps(snapshot, ensure_ascii=False) + "\n").encode())
+                self.wfile.write(
+                    (json.dumps(snapshot, ensure_ascii=False) + "\n").encode()
+                )
                 self.wfile.flush()
         except (OSError, ValueError, TypeError):
             return
@@ -248,10 +287,13 @@ def event_loop(controller, event_path, stop):
                             last_event = time.monotonic()
                         lines = buffer.split(b"\n")
                         buffer = lines.pop()
-                        if any(line.startswith((b"activelayout>>", b"configreloaded>>")) for line in lines):
+                        if any(
+                            line.startswith((b"activelayout>>", b"configreloaded>>"))
+                            for line in lines
+                        ):
                             pending = True
                             last_event = time.monotonic()
-                    except socket.timeout:
+                    except TimeoutError:
                         pass
                     now = time.monotonic()
                     if (pending and now - last_event >= 0.2) or now - last_scan >= 5:
@@ -264,7 +306,8 @@ def event_loop(controller, event_path, stop):
 
 
 def serve(directory, event_path):
-    lockfile = open(os.path.join(directory, "lock"), "a+")
+    # Held until serve() returns; the flock lives as long as this handle.
+    lockfile = open(os.path.join(directory, "lock"), "a+")  # noqa: SIM115
     try:
         fcntl.flock(lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError as exc:
@@ -277,12 +320,16 @@ def serve(directory, event_path):
             os.unlink(path)
         except FileNotFoundError:
             pass
-        controller = Controller(POLICY, Hyprland(), os.path.join(directory, "state.json"))
+        controller = Controller(
+            POLICY, Hyprland(), os.path.join(directory, "state.json")
+        )
         controller.reconcile()
         server = Server(path, controller)
         os.chmod(path, 0o600)
         stop = threading.Event()
-        thread = threading.Thread(target=event_loop, args=(controller, event_path, stop), daemon=True)
+        thread = threading.Thread(
+            target=event_loop, args=(controller, event_path, stop), daemon=True
+        )
         thread.start()
         try:
             server.serve_forever(poll_interval=0.5)
@@ -298,13 +345,27 @@ def serve(directory, event_path):
 
 
 def unavailable(message):
-    return {"status": "unavailable", "message": message, "activeProfile": None,
-            "label": "", "profiles": POLICY.get("profiles", []), "devices": []}
+    return {
+        "status": "unavailable",
+        "message": message,
+        "activeProfile": None,
+        "label": "",
+        "profiles": POLICY.get("profiles", []),
+        "devices": [],
+    }
 
 
 def main(argv):
-    if not argv or (argv[0] == "select" and len(argv) != 2) or (argv[0] != "select" and len(argv) != 1) or argv[0] not in ("next", "select", "status", "watch", "serve"):
-        print("usage: instrument-keyboard next|select ID|status|watch|serve", file=sys.stderr)
+    if (
+        not argv
+        or (argv[0] == "select" and len(argv) != 2)
+        or (argv[0] != "select" and len(argv) != 1)
+        or argv[0] not in ("next", "select", "status", "watch", "serve")
+    ):
+        print(
+            "usage: instrument-keyboard next|select ID|status|watch|serve",
+            file=sys.stderr,
+        )
         return 2
     try:
         directory, event_path = runtime_paths()
@@ -329,9 +390,15 @@ def main(argv):
             raise KeyboardError("keyboard controller disconnected")
     except (OSError, ValueError, KeyboardError) as exc:
         if argv[0] == "serve":
-            print("keyboard controller: %s" % exc, file=sys.stderr)
+            print(f"keyboard controller: {exc}", file=sys.stderr)
         else:
-            print(json.dumps(unavailable("keyboard controller unavailable: %s" % exc), ensure_ascii=False), flush=True)
+            print(
+                json.dumps(
+                    unavailable(f"keyboard controller unavailable: {exc}"),
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
         return 1
 
 
