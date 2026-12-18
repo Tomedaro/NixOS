@@ -1,4 +1,4 @@
-{terminal}: {
+{
   pkgs,
   lib,
   config,
@@ -19,7 +19,7 @@ in {
     settings =
       (import ./config.nix)
       // {
-        terminal = "${getExe pkgs.${terminal}}";
+        terminal = "${getExe pkgs.kitty}";
       };
   };
   xdg.configFile."rofi/instrument.rasi".source = pkgs.writeText "instrument.rasi" (import ./theme.nix);

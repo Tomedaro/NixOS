@@ -85,7 +85,7 @@ in {
     LC_TIME = "${locale}";
   };
   environment.variables = {
-    templates = "/home/daniil/NixOS/dev-shells";
+    templates = "${config.programs.nh.flake}/dev-shells";
     NIXOS_OZONE_WL = "1";
 
     # These are the defaults, and xdg.enable does set them, but due to load

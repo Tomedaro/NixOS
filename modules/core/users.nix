@@ -1,13 +1,10 @@
 {
-  choices,
   config,
   pkgs,
   inputs,
   ...
 }: let
   username = config.workstation.user.name;
-  shell = config.workstation.apps.shell;
-  shellPackageName = choices.shells.${shell}.packageName;
 in {
   imports = [inputs.home-manager.nixosModules.home-manager];
 
@@ -44,7 +41,7 @@ in {
         "libvirtd"
         "kvm"
       ];
-      shell = pkgs.${shellPackageName};
+      shell = pkgs.zsh;
       ignoreShellProgramCheck = true;
     };
   };

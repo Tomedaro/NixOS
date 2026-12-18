@@ -1,55 +1,33 @@
 {
-  bar,
-  browser,
-  choices,
-  clock24h,
-  fileManager,
-  lockWallpaper,
-  terminal,
-  wallpaper,
-  waybarTheme,
-}: {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }: let
-  inherit (lib) optional;
-  barChoice = choices.hyprlandBars.${bar} or (throw "Unknown Hyprland bar choice: ${bar}");
   wallpaperRestore = pkgs.callPackage ./scripts/wallpaper.nix {
-    defaultWallpaper = wallpaper;
+    defaultWallpaper = osConfig.workstation.appearance.wallpaper;
     awwwPackage = config.services.awww.package;
   };
-  barModule =
-    if barChoice.status == "supported" || (barChoice.status == "experimental" && (barChoice.selectable or false))
-    then
-      barChoice.homeModule {
-        inherit choices clock24h terminal waybarTheme;
-      }
-    else throw "Hyprland bar choice '${bar}' is ${barChoice.status}: ${barChoice.reason}";
+  bars = {
+    quickshell = ./programs/quickshell;
+    waybar = ./programs/waybar;
+  };
 in {
   _class = "homeManager";
 
-  imports =
-    [
-      ../../themes/Gruvbox
-      ./keyboard.nix
-      (import ./variables.nix {
-        inherit
-          bar
-          browser
-          clock24h
-          fileManager
-          terminal
-          ;
-      })
-      barModule
-      ./programs/wlogout
-      (import ./programs/rofi {inherit terminal;})
-      ./programs/hypridle
-      (import ./programs/hyprlock {inherit lockWallpaper;})
-    ]
-    ++ optional (!barChoice.providesNotifications) ./programs/swaync;
+  imports = [
+    ../../themes/Gruvbox
+    ./keyboard.nix
+    ./variables.nix
+    bars.${osConfig.workstation.desktop.bar}
+    ./programs/wlogout
+    ./programs/rofi
+    ./programs/hypridle
+    ./programs/hyprlock
+    # Neither bar provides notifications.
+    ./programs/swaync
+  ];
 
   services.awww.enable = true;
 

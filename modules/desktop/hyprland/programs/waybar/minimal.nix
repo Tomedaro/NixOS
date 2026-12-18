@@ -1,8 +1,9 @@
-{clock24h}: {
+{
   pkgs,
   osConfig,
   ...
 }: let
+  inherit (osConfig.workstation.localization) clock24h;
   gpuinfo = pkgs.callPackage ../../scripts/gpuinfo.nix {};
   keyboard = pkgs.callPackage ../../scripts/keyboard.nix {
     hyprlandPackage = osConfig.programs.hyprland.package;
