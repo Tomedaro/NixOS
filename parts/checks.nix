@@ -1,6 +1,7 @@
 # Cheap source checks plus evaluation-only variants. Security and exposure
 # policy lives in modules/policy.nix as NixOS assertions, so evaluating any
-# host below already enforces it; formatting is checked by treefmt (parts/dev.nix).
+# host below already enforces it. Formatting and linting (Nix, shell) run in
+# treefmt (parts/dev.nix).
 {
   lib,
   self,
@@ -38,11 +39,6 @@
       template-registry = assert lib.assertMsg (lib.naturalSort templateDirectories == lib.naturalSort registeredTemplates)
       "dev-shells/default.nix must register exactly the template directories";
         pkgs.emptyFile;
-
-      shell-syntax = sourceCheck "shell-syntax-check" [pkgs.findutils] ''
-        ${pkgs.bash}/bin/bash -n scripts/nixos-assist
-        find scripts -type f -name '*.sh' -print0 | xargs -0 -r ${pkgs.bash}/bin/bash -n
-      '';
 
       # CI must stay pinned, unprivileged and secret-free.
       github-actions = sourceCheck "github-actions-check" [pkgs.actionlint pkgs.ripgrep pkgs.shellcheck] ''
