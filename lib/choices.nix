@@ -218,11 +218,12 @@ in {
       (
         {
           nixvimPackages,
+          nvixSnacksModule,
           terminal,
           ...
         }:
           import ../modules/programs/editor/nixvim {
-            inherit nixvimPackages terminal;
+            inherit nixvimPackages nvixSnacksModule terminal;
           }
       )
       {command = "nvim";};
