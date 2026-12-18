@@ -12,6 +12,8 @@
         ../hosts/${host}
         {
           networking.hostName = lib.mkDefault host;
+          # `nixos-version --configuration-revision` names the commit of each generation.
+          system.configurationRevision = self.rev or self.dirtyRev or null;
           nixpkgs.overlays = [self.overlays.default];
           _module.args = {
             inherit self;
