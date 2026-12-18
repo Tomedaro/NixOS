@@ -13,7 +13,6 @@
     protonup-qt
     # tor-browser
     localsend
-    onlyoffice-desktopeditors
     libreoffice-qt-stable
     signal-desktop
     anki-bin
