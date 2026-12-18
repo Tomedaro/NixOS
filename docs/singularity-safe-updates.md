@@ -69,7 +69,6 @@ built into routine `rebuild`:
 ```bash
 nh os build -H Singularity ~/NixOS --no-update-lock-file --no-write-lock-file
 nix flake check
-nix run .#check-variants
 python3 -m unittest discover -s scripts -p test_rebuild.py -v
 ```
 

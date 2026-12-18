@@ -21,16 +21,21 @@ it happened to be imported first.
   the host/integration and must not be copied into the reusable user entrypoint.
 
 A module should have one canonical owner. Do not keep a second inactive implementation
-under another namespace as a migration fallback; Git history is the archive. Raw host
-composition data belongs in `hosts/` and may select imports there. Reusable modules
-consume `config.workstation.*`. `specialArgs` is reserved for values that are strictly
-required while resolving `imports` before the module fixed point; ordinary module context
-belongs in canonical options, lexical composition, or `_module.args`. The current repo-supplied import-time
-set is intentionally limited to flake `inputs`, `choices`, and `workstationSettings`.
-Concrete user selections are passed to the user's Home Manager composition root rather
-than exposed as NixOS-wide special arguments. A host's target architecture is owned by
-`nixpkgs.hostPlatform` in its hardware configuration; repository tooling systems are a
-separate flake-output concern.
+under another namespace as a migration fallback; Git history is the archive. Concrete
+host facts and settings live in `hosts/<name>/default.nix`, which sets the typed
+`config.workstation.*` options that reusable NixOS modules consume (Home Manager
+modules read them as `osConfig.workstation.*`). `specialArgs` is reserved for values
+that are strictly required while resolving `imports`; the only one is flake `inputs`.
+Ordinary module context belongs in canonical options, lexical composition, or
+`_module.args`. A host's target architecture is owned by `nixpkgs.hostPlatform` in
+its hardware configuration; repository tooling systems are a separate flake-output
+concern (`systems` in `flake.nix`).
+
+`flake.nix` declares inputs only; outputs are flake-parts modules under `parts/`:
+`hosts.nix` (NixOS configurations), `apps.nix` (Instrument tools), `checks.nix`
+(source checks and evaluation-only variants) and `dev.nix` (treefmt and the dev
+shell). Security and exposure policy is `modules/policy.nix`, a set of NixOS
+assertions enforced on every rebuild.
 
 `home-manager.sharedModules` is reserved for policy intentionally shared by every
 managed account and is not used by this repository. Personal settings and packages

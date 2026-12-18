@@ -19,7 +19,7 @@ or MIME defaults. Existing browser and PWA data remains mutable state.
 | --- | --- | --- |
 | Zen Beta package | selected browser NixOS module | supported |
 | FirefoxPWA package and Zen native-messaging wrapper | selected browser NixOS module | supported |
-| `BROWSER=zen-beta` | Daniil's Home Manager root, derived from the choice catalogue | supported |
+| `BROWSER=zen-beta` | Daniil's Home Manager root | supported |
 | Zen and Mozilla profiles | user-managed mutable state | deferred from declarative adoption |
 | MIME/default-application policy | existing runtime/user state | deliberately unchanged |
 
@@ -45,41 +45,16 @@ runtime behavior is already established.
 
 ## Persistent contract
 
-- A supported browser choice must provide a system module and declare its
-  package owner as `system`.
-- Browser profile modules remain catalogue artifacts with
-  `profileStatus = "deferred"`; host and user composition roots may not import
-  them.
+- The browser's system module (`modules/programs/browser/zen-beta/system.nix`)
+  owns its packages; its profile module (`zen-beta/default.nix`) stays deferred
+  and is not imported by host or user composition roots.
 - Zen Beta and FirefoxPWA are declared by the Zen system module, then appended
   by the residual host package aggregator through the typed internal browser
   package option. Neither package is named in the residual list or Daniil's
   Home Manager package list.
 - Zen is wrapped with the same `pkgs.firefoxpwa` native-messaging host.
-- The browser selector continues to provide command metadata independently of
-  mutable profile adoption.
 - This boundary does not declare or rewrite MIME defaults and does not touch
   browser data.
-
-The source boundary is enforced by the flake's workstation check, including the
-typed aggregation channel. The choice catalogue validates the system package
-owner, deferred profile status, profile reason, system module, and profile
-constructor.
-
-## Validation for this ownership move
-
-The source move itself must preserve all evaluated behavior. Validation compares
-the reference and candidate values for:
-
-1. the ordered `environment.systemPackages` derivation list;
-2. the ordered Daniil Home Manager package derivation list;
-3. the selected `BROWSER` value;
-4. the active NixOS/Home Manager logical fingerprint, normalizing only the
-   content-identical flake source path; and
-5. the Zen and FirefoxPWA package identities and multiplicities.
-
-The normal flake checks and all supported variants are then evaluated, followed
-by one candidate system build. No activation, browser launch, mutable profile
-read, MIME rewrite, or PWA mutation is part of this source-only phase.
 
 ## Future declarative profile adoption
 
@@ -97,14 +72,12 @@ attempted later, it requires its own explicit phase:
    bookmarks, and effective default handlers; and
 7. activate only through the guarded migration/rollback workflow.
 
-Until that contract exists, importing a browser `profileModule` into a real user
+Until that contract exists, importing the Zen profile module into a real user
 is a regression.
 
 ## Host implications
 
-`Singularity` is complete as the repository's current real host: it selects a
-browser system module just as it selects system sides for desktops, terminals,
-editors, and hardware. A future host can reuse the supported Zen package and
-native-messaging integration through the catalogue, but its browser profiles,
+`Singularity` imports the Zen system module directly. A future host can import
+the same module to reuse the Zen package and native-messaging integration, but its browser profiles,
 installed PWAs, credentials, and default-application state are not provisioned
 by this repository. Those remain explicit restore or adoption work.
