@@ -7,6 +7,7 @@
   services = {
     libinput.enable = true; # Input Handling
     fstrim.enable = true; # SSD Optimizer
+    fwupd.enable = true; # Firmware updates (fwupdmgr)
     devmon.enable = true; # For Mounting USB & More
     gvfs.enable = true; # For Mounting USB & More
 
