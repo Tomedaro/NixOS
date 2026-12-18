@@ -52,20 +52,6 @@ let
     }
     // extra;
 
-  legacyHybridWith = module: homeModule: reason: extra:
-    {
-      inherit module homeModule reason;
-      status = "legacy";
-    }
-    // extra;
-
-  experimentalHybridWith = module: homeModule: reason: extra:
-    {
-      inherit module homeModule reason;
-      status = "experimental";
-    }
-    // extra;
-
   supportedBrowserWith = module: profileModule: profileReason: extra:
     {
       inherit module profileModule profileReason;
@@ -196,54 +182,6 @@ in {
       )
       {
         providesNotifications = false;
-      };
-    hyprpanel =
-      legacyHybridWith
-      ../modules/desktop/hyprland/programs/hyprpanel/system.nix
-      (
-        {
-          bluetoothSupport,
-          clock24h,
-          ...
-        }:
-          import ../modules/desktop/hyprland/programs/hyprpanel {
-            inherit bluetoothSupport clock24h;
-          }
-      )
-      "HyprPanel was archived upstream on 2026-04-27 in favor of Wayle. Keep the old module as historical source, but do not advertise it as a maintained selectable shell."
-      {
-        providesNotifications = true;
-      };
-    noctalia =
-      legacyHybridWith
-      ../modules/desktop/hyprland/programs/noctalia-shell/system.nix
-      (
-        {noctaliaModule, ...}:
-          import ../modules/desktop/hyprland/programs/noctalia-shell {
-            inherit noctaliaModule;
-          }
-      )
-      "The checked-in module targets Noctalia Shell v4, whose final release is v4.7.7. Noctalia v5 is a separate incompatible product/configuration migration."
-      {
-        providesNotifications = false;
-      };
-    caelestia =
-      experimentalHybridWith
-      ../modules/desktop/hyprland/programs/caelestia-shell/system.nix
-      (
-        {
-          bluetoothSupport,
-          caelestiaModule,
-          clock24h,
-          ...
-        }:
-          import ../modules/desktop/hyprland/programs/caelestia-shell {
-            inherit bluetoothSupport caelestiaModule clock24h;
-          }
-      )
-      "The checked-in Caelestia configuration must be validated against a pinned stable Caelestia release before it is selectable again."
-      {
-        providesNotifications = true;
       };
   };
 

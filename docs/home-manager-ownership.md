@@ -29,10 +29,9 @@ composition root rather than silently applied to every managed account.
 
 Previously dormant alternatives now expose their ownership without becoming
 supported: pure personal implementations are `homeManager`-class modules, while
-mixed Plasma, Neovim, HyprPanel, Noctalia, Caelestia, and NVK implementations have
-separate system and user sides. Their pending, legacy, or experimental catalogue
-status still prevents selection. Missing upstream inputs were not restored and
-no dormant feature was activated.
+mixed Plasma, Neovim, and NVK implementations have separate system and user
+sides. Their pending catalogue status still prevents selection. Missing upstream
+inputs were not restored and no dormant feature was activated.
 The extracted CLI user layer now includes Starship, tmux, lazygit, Cava,
 direnv, and btop as `homeManager`-class modules imported directly by
 `users/daniil/default.nix`. There is no longer an assertion limiting Home Manager

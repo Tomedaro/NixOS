@@ -59,14 +59,6 @@ deferred profile constructors.
 
 - Plasma 6 is pending until its Plasma Manager integration is refreshed against the
   current upstream Home Manager module.
-- HyprPanel is legacy: upstream archived the project on 2026-04-27 in favor of
-  Wayle. The checked-in HyprPanel module remains historical source; a future Wayle
-  integration should be added independently rather than pretending HyprPanel is
-  maintained.
-- Noctalia is legacy: the checked-in module targets Noctalia Shell v4. A future v5
-  integration is a migration, not an in-place dependency bump.
-- Caelestia is experimental until the checked-in settings are validated against a
-  pinned stable upstream release.
 - The standalone Neovim choice is pending. Its historical external personal-config
   input is not restored merely to preserve an old selector; the replacement should
   be self-contained or use a current maintained integration.
