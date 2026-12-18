@@ -411,14 +411,14 @@
         "21027/udp"
         "38459/tcp"
         "38459/udp"
+        "80/tcp"
         "443/tcp"
       ];
       ankiSyncHostname = policyConfig.workstation.network.ankiSyncHostname;
       ankiServiceConfig = policyConfig.systemd.services.anki-sync-server.serviceConfig;
       ankiServiceEnvironment = ankiServiceConfig.Environment;
       ankiLoadCredential = ankiServiceConfig.LoadCredential;
-      ankiCaddyGlobalConfig = policyConfig.services.caddy.globalConfig;
-      ankiCaddyConfig = policyConfig.services.caddy.virtualHosts.${ankiSyncHostname}.extraConfig;
+      ankiNginxHost = policyConfig.services.nginx.virtualHosts.${ankiSyncHostname};
       countPackage = name: packages:
         builtins.length (builtins.filter (package: lib.getName package == name) packages);
       homePackages = policyConfig.home-manager.users.${policyUsername}.home.packages;
@@ -711,22 +711,19 @@
         '';
 
       anki-sync-policy = assert ankiSyncHostname != "";
-      assert policyConfig.services.caddy.enable == true;
+      assert policyConfig.services.caddy.enable == false;
+      assert policyConfig.services.nginx.enable == true;
       assert builtins.elem "PASSWORDS_HASHED=1" ankiServiceEnvironment;
       assert builtins.elem "SYNC_HOST=127.0.0.1" ankiServiceEnvironment;
       assert builtins.elem "SYNC_PORT=27701" ankiServiceEnvironment;
       assert lib.all (entry: !(lib.hasPrefix "SYNC_USER" entry)) ankiServiceEnvironment;
       assert builtins.elem "MAX_SYNC_PAYLOAD_MEGS=1000000" ankiServiceEnvironment;
       assert ankiLoadCredential == ["anki-sync-password-hash:/var/lib/anki-sync-server-credentials/password.phc"];
-      assert lib.hasInfix "auto_https disable_redirects" ankiCaddyGlobalConfig;
-      assert !(lib.hasInfix "default_bind" ankiCaddyGlobalConfig);
-      assert lib.hasInfix "servers :443" ankiCaddyGlobalConfig;
-      assert lib.hasInfix "protocols h1 h2" ankiCaddyGlobalConfig;
-      assert lib.hasInfix "disable_http_challenge" ankiCaddyConfig;
-      assert lib.hasInfix "request_body" ankiCaddyConfig;
-      assert lib.hasInfix "max_size 1GB" ankiCaddyConfig;
-      assert lib.hasInfix "127.0.0.1:27701" ankiCaddyConfig;
-      assert lib.hasInfix "read_buffer 512k" ankiCaddyConfig;
+      assert policyConfig.security.acme.acceptTerms;
+      assert ankiNginxHost.enableACME;
+      assert ankiNginxHost.forceSSL;
+      assert lib.hasInfix "client_max_body_size 1000000000" ankiNginxHost.extraConfig;
+      assert ankiNginxHost.locations."/".proxyPass == "http://127.0.0.1:27701";
       assert ankiServiceConfig.NoNewPrivileges == true;
       assert ankiServiceConfig.PrivateTmp == true;
       assert ankiServiceConfig.PrivateDevices == true;

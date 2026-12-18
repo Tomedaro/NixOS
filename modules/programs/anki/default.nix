@@ -33,41 +33,16 @@ in {
     "d /var/lib/anki-sync-server-credentials 0700 root root -"
   ];
 
-  services.caddy = {
+  security.acme.acceptTerms = true;
+
+  services.nginx = {
     enable = true;
-
-    # Use Caddy's standard TCP/443 listener. Avoid `default_bind` here:
-    # Caddy 2.11 maps it into the ACME challenge bind host; keeping the
-    # standard listener avoids coupling HTTP listener syntax to ACME binding.
-    # HTTP/3 is unnecessary for Anki and would add a UDP/443 listener.
-    globalConfig = ''
-      auto_https disable_redirects
-
-      servers :443 {
-        protocols h1 h2
-      }
-    '';
-
-    virtualHosts."${syncHostname}".extraConfig = ''
-      tls {
-        issuer acme {
-          disable_http_challenge
-        }
-      }
-
-      # Keep Anki's intentionally huge internal override, but do not expose a
-      # near-unbounded pre-authentication request envelope to the Internet.
-      # The audited collection is ~421 MiB; 1 GB gives substantial headroom.
-      request_body {
-        max_size 1GB
-      }
-
-      reverse_proxy http://127.0.0.1:27701 {
-        transport http {
-          read_buffer 512k
-        }
-      }
-    '';
+    virtualHosts."${syncHostname}" = {
+      enableACME = true;
+      forceSSL = true;
+      extraConfig = "client_max_body_size 1000000000;";
+      locations."/".proxyPass = "http://127.0.0.1:27701";
+    };
   };
 
   systemd.services.anki-sync-server = {
@@ -108,8 +83,7 @@ in {
       UMask = "0077";
       TasksMax = 256;
 
-      # The host has ~15.3 GiB RAM and the service normally peaks at ~59 MiB.
-      # Combined with Caddy's 1 GB request cap, these bounds contain malformed
+      # Combined with nginx's request cap, these bounds contain malformed
       # or hostile decompression without constraining the audited collection.
       MemoryHigh = "3G";
       MemoryMax = "4G";
