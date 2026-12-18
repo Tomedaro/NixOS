@@ -5,10 +5,10 @@
     builtins.attrNames (lib.filterAttrs (_: choice: choice.status == "supported") set);
   selectableBarNames = set:
     builtins.attrNames (lib.filterAttrs (_: choice:
-      choice.status
-      == "supported"
-      || (choice.status == "experimental" && (choice.selectable or false)))
-    set);
+        choice.status
+        == "supported"
+        || (choice.status == "experimental" && (choice.selectable or false)))
+      set);
 in {
   options.workstation = {
     user.name = mkOption {
