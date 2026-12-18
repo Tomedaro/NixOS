@@ -129,10 +129,8 @@ in {
           hyprlandPackage = config.programs.hyprland.package;
         };
         devShellsPath = "${self}/dev-shells";
-        nixpkgsSource = inputs.nixpkgs;
         nixvimPackages = inputs.nixvim.packages;
         nvixSnacksModule = inputs.nixvim.nvixPlugins.snacks;
-        nvchadModule = inputs.nvchad4nix.homeManagerModules.default;
         perseverancePlanPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.plan;
         perseverancePanelPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.panel;
         spicetifyModule = inputs.spicetify-nix.homeManagerModules.default;

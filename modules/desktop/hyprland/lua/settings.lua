@@ -81,7 +81,7 @@ hl.config({
 	misc = {
 		disable_hyprland_logo = true,
 		mouse_move_focuses_monitor = true,
-		swallow_regex = "^(Alacritty|kitty)$",
+		swallow_regex = "^(kitty)$",
 		enable_swallow = true,
 		vrr = 2, -- enable variable refresh rate (0=off, 1=on, 2=fullscreen only, 3 = fullscreen games/media)
 	},

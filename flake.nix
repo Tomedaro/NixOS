@@ -31,10 +31,6 @@
       url = "github:semi710/nvix/1a4b85289354d5e38dff1e9e1fc4f5c2c1bbd495";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nvchad4nix = {
-      url = "github:nix-community/nix4nvchad";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     # Browser
     zen-browser = {

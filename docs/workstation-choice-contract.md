@@ -1,7 +1,8 @@
 # Workstation choice contract
 
-The repository intentionally supports more than the currently selected `Singularity`
-configuration, but a module existing in the tree is not by itself a support claim.
+Selections are typed and validated through a catalogue. Besides the selected
+`Singularity` configuration, the only supported alternative is the Waybar bar (with
+its minimal theme), kept as the Hyprland fallback used by the Instrument trial tools.
 
 ## Choice states
 
@@ -36,8 +37,8 @@ dependencies their user module needs. There is no aggregate import-time selector
 argument shared with ordinary NixOS modules.
 
 Supported desktop entries are hybrid boundaries: their `module` is the NixOS side and
-their `homeModule` constructor is the personal Home Manager side. Hyprland, GNOME, and
-i3 therefore retain display-manager, window-manager, service, package, and policy
+their `homeModule` constructor is the personal Home Manager side. Hyprland therefore
+retains display-manager, window-manager, service, package, and policy
 configuration in NixOS while Daniil's desktop files and preferences are composed by
 his user root. The structural boundary check rejects `workstationSettings` anywhere
 under `modules/`, preventing the raw host interface from leaking back into reusable
@@ -57,21 +58,9 @@ deferred profile constructors.
 
 ## Current exceptions
 
-- Plasma 6 is pending until its Plasma Manager integration is refreshed against the
-  current upstream Home Manager module.
-- The standalone Neovim choice is pending. Its historical external personal-config
-  input is not restored merely to preserve an old selector; the replacement should
-  be self-contained or use a current maintained integration.
-- Doom Emacs is pending until its external configuration/dependency ownership is
-  redesigned deliberately.
 - Zen Beta's package and FirefoxPWA integration are supported and system-owned.
   Its declarative profile remains deferred so existing mutable state and XDG
   defaults are not overwritten. See `docs/browser-ownership.md`.
-- Firefox and Floorp are pending because neither has a selected system-package
-  integration, and their profile modules must not overwrite existing mutable
-  browser state.
-- NVK is pending even though Mesa NVK itself is mature: the repository module still
-  contains old experimental-era Nouveau/Zink overrides and must be modernized first.
 
 Pending, experimental, and legacy choices do not add root flake inputs. External
 inputs are added only when a choice is deliberately promoted to supported status.

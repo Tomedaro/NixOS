@@ -22,7 +22,6 @@ or MIME defaults. Existing browser and PWA data remains mutable state.
 | `BROWSER=zen-beta` | Daniil's Home Manager root, derived from the choice catalogue | supported |
 | Zen and Mozilla profiles | user-managed mutable state | deferred from declarative adoption |
 | MIME/default-application policy | existing runtime/user state | deliberately unchanged |
-| Firefox and Floorp selection | unresolved package/profile integration | pending |
 
 ## Why package and profile ownership are separate
 
