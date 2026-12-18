@@ -13,6 +13,7 @@
         };
         shfmt.enable = true;
         stylua.enable = true;
+        qmlformat.enable = true;
       };
       settings.formatter = {
         # Lint fixes first, then layout, so one pass is idempotent.
