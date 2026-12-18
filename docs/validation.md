@@ -7,7 +7,7 @@ machine-specific evidence is requested deliberately.
 
 | Tier | Evidence | Normal trigger |
 | --- | --- | --- |
-| 1 | treefmt formatting, Bash syntax, GitHub Actions linting, and the installation-boundary scan | Every pull request and push to `master` |
+| 1 | treefmt formatting and linting (alejandra, deadnix, statix, shellcheck, shfmt, stylua, qmlformat, ruff), GitHub Actions linting, and the installation-boundary scan | Every pull request and push to `master` |
 | 2 | No-IFD flake evaluation of every real `nixosConfigurations` host, which enforces the `modules/policy.nix` assertions, plus the evaluation-only `variant-*` checks | Every pull request and push to `master` |
 | 3 | Targeted derivation or complete system builds | Local rebuilds or an explicit manual CI request |
 | 4 | NixOS VM and interaction tests | Added only for an interaction that warrants them |
