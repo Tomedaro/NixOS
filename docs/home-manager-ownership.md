@@ -27,11 +27,6 @@ assertion and the flake's structural boundary check both reject its
 reintroduction. Personal modules must be selected by a concrete user's
 composition root rather than silently applied to every managed account.
 
-Previously dormant alternatives now expose their ownership without becoming
-supported: pure personal implementations are `homeManager`-class modules, while
-mixed Plasma, Neovim, and NVK implementations have separate system and user
-sides. Their pending catalogue status still prevents selection. Missing upstream
-inputs were not restored and no dormant feature was activated.
 The extracted CLI user layer now includes Starship, tmux, lazygit, Cava,
 direnv, and btop as `homeManager`-class modules imported directly by
 `users/daniil/default.nix`. There is no longer an assertion limiting Home Manager
@@ -44,11 +39,8 @@ selects and imports the resulting Home Manager modules. This keeps the choice
 catalog shared without giving reusable user modules `osConfig`, general flake
 `inputs`, or Home Manager `extraSpecialArgs`.
 
-The twelve supported user-side implementations—Kitty, Alacritty, WezTerm,
-Nixvim, NvChad, VS Code, Helix, Emacs, Yazi, lf, Zsh, and Bash—are explicitly
-`homeManager`-class modules. WezTerm retains its selected system font module,
-and VS Code retains its selected NixOS unfree predicate, as optional system
-sides of the same catalog entries. Other choices have no empty NixOS wrapper.
+The supported user-side implementations—Kitty, Nixvim, Yazi, and Zsh—are
+explicitly `homeManager`-class modules. Choices have no empty NixOS wrapper.
 
 The user root now owns `EDITOR`, `VISUAL`, `BROWSER`, and `TERMINAL`. Values are
 still derived from the typed choice catalog. The selected Zen Beta package and
@@ -57,27 +49,22 @@ browser choice's explicit NixOS module and typed internal package channel.
 Browser profile modules are not composed; mutable profile adoption is a distinct
 deferred boundary. See `docs/browser-ownership.md`.
 
-Nixvim receives only its platform package collection and selected terminal;
-NvChad receives only its upstream Home Manager module; Helix receives only the
-pinned nixpkgs source used in its nixd expression; Bash and Zsh receive only the
-pinned `dev-shells` path used by their template aliases.
+Nixvim receives only its platform package collection, the nvix snacks module it
+re-imports without image-preview tools, and the selected terminal; Zsh receives
+only the pinned `dev-shells` path used by its template aliases.
 
 Supported desktops now expose both sides of their ownership boundary in the
-choice catalog. Hyprland, GNOME, and i3 retain NixOS modules for display-manager,
-window-manager, package, and service policy, while their personal configuration
-is composed by `users/daniil/default.nix`. Supported Waybar and its minimal and
-stylish configurations are user-only choice constructors. The selected desktop
+choice catalog. Hyprland retains NixOS modules for display-manager,
+window-manager, package, and service policy, while its personal configuration
+is composed by `users/daniil/default.nix`. Supported Waybar and its minimal
+configuration are user-only choice constructors. The selected desktop
 receives only the concrete bar, theme, application, appearance, and localization
 values its Home Manager constructor needs.
 
-Gruvbox and Catppuccin were already entirely personal configuration despite
-being transported through NixOS wrappers. They are now direct
-`homeManager`-class modules. Hyprland wallpaper/configuration files, variables,
-idle/lock behavior, Rofi, SwayNotificationCenter, Waybar, and wlogout are likewise
-user-owned. GNOME dconf and i3/picom/Dunst/Polybar configuration follow the same
-boundary. GNOME derives personal paths from `config.home.username`, so standalone
-composition follows the selected Home Manager identity rather than a NixOS user
-option.
+Gruvbox was already entirely personal configuration despite being transported
+through a NixOS wrapper. It is now a direct `homeManager`-class module.
+Hyprland wallpaper/configuration files, variables, idle/lock behavior, Rofi,
+SwayNotificationCenter, Waybar, and wlogout are likewise user-owned.
 
 The former `workstationSelections` import-time escape hatch is removed. Desktop,
 bar, and Waybar-theme selection now occurs in explicit user composition; system
@@ -139,8 +126,7 @@ so this move does not add a Home Manager MIME-cache or default-application delta
 FreeTube, qimgv, feh, Foliate, Sioyek, guvcview, Obsidian, Ludusavi, and GitHub
 Desktop are user-owned applications. Their packages are unchanged, but they are
 no longer installed globally by the host. Other accounts do not inherit these
-applications merely by using Singularity. The i3 module retains its independent
-feh dependency for its wallpaper capability. The explicit `feh.doc` entry preserves
+applications merely by using Singularity. The explicit `feh.doc` entry preserves
 the documentation output previously selected by NixOS's extra-output policy.
 
 The system-to-user migration checks Daniil's declarative command and desktop
@@ -219,7 +205,7 @@ it.
 Direnv is fully user-owned: its warning threshold is written through
 `programs.direnv.config.global.warn_timeout` rather than the deprecated
 `DIRENV_WARN_TIMEOUT` system environment variable, and Home Manager is the sole
-owner of Bash/Zsh direnv hook generation.
+owner of Zsh direnv hook generation.
 
 Btop uses Home Manager's default `pkgs.btop` package, with the existing settings
 and Catppuccin theme. The old unconditional CUDA/ROCm override is removed for
@@ -230,8 +216,8 @@ change grants no additional privileges.
 
 Hyprland no longer installs a second, system-wide btop package. Daniil's Home
 Manager profile owns the executable, including its existing Hyprland key binding.
-A future AMD/NVIDIA installation should explicitly review its btop runtime library
-requirements; evaluation of the video-driver variants is not a telemetry test.
+A future AMD/NVIDIA installation needs its own video-driver module and should
+review btop's runtime library requirements.
 
 Do not use `osConfig` or `home-manager.extraSpecialArgs` as a universal escape
 hatch. A user module should depend on NixOS state only when the user behavior is

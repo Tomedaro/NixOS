@@ -7,9 +7,8 @@
   devShellsPath,
   hyprlandPackage,
   hyprwhsprPackage,
-  nixpkgsSource,
   nixvimPackages,
-  nvchadModule,
+  nvixSnacksModule,
   perseverancePlanPackage,
   perseverancePanelPackage,
   spicetifyModule,
@@ -33,7 +32,7 @@
   desktopChoice = selectChoice "desktop" choices.desktops userSelections.desktop;
 
   homeModuleArgs = {
-    inherit choices devShellsPath nixpkgsSource nixvimPackages nvchadModule;
+    inherit choices devShellsPath nixvimPackages nvixSnacksModule;
     inherit
       (userSelections)
       bar

@@ -1,17 +1,36 @@
 {
   nixvimPackages,
+  nvixSnacksModule,
   terminal,
-}: {pkgs, ...}: {
+}: {pkgs, ...}: let
+  # nvix's snacks module hard-wires its image-preview tools (mermaid-cli pulls
+  # in Chromium). Re-import it without them; image previews stay disabled.
+  snacksWithoutImageTools = let
+    snacks = import nvixSnacksModule;
+  in
+    pkgs.lib.setFunctionArgs
+    (args: builtins.removeAttrs (snacks args) ["extraPackages"])
+    (pkgs.lib.functionArgs snacks);
+in {
   _class = "homeManager";
   home.packages = with pkgs; [
-    (nixvimPackages.${stdenv.hostPlatform.system}.full.extend {
+    # `core` omits nvix's TeX Live profile; Haskell LSP (ghc) is dropped too.
+    (nixvimPackages.${stdenv.hostPlatform.system}.core.extend {
+      disabledModules = [nvixSnacksModule];
+      imports = [snacksWithoutImageTools];
+
+      # snacks' dashboard shells out to `colorscript`.
+      extraPackages = [dwt1-shell-color-scripts];
+
       opts = {
         relativenumber = pkgs.lib.mkForce false;
       };
 
       plugins = {
         hardtime.enable = pkgs.lib.mkForce false;
+        lsp.servers.hls.enable = pkgs.lib.mkForce false;
         snacks.enable = true;
+        snacks.settings.image.enabled = pkgs.lib.mkForce false;
       };
 
       extraPlugins = [

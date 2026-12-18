@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   pkgs,
@@ -7,19 +6,11 @@
 }: {
   imports = [inputs.nix-flatpak.nixosModules.nix-flatpak];
 
-  # Flatpak requires a portal implementation on every desktop variant.
-  # Desktop environments/compositors can provide a more specific backend;
-  # GTK is only the low-priority fallback for variants that provide none.
+  # Flatpak requires a portal implementation. The compositor provides its own
+  # backend; GTK is only the low-priority fallback.
   xdg.portal = {
     enable = true;
     extraPortals = lib.mkDefault [pkgs.xdg-desktop-portal-gtk];
-
-    # i3 has no desktop-specific portal configuration in this repo. Keep this
-    # fallback scoped to that variant so Hyprland/GNOME retain their native
-    # portal selection.
-    config = lib.mkIf (config.workstation.desktop.environment == "i3") {
-      common.default = "gtk";
-    };
   };
 
   services.flatpak = {
