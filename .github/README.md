@@ -93,28 +93,52 @@ editors/desktops are tests, not additional hosts.
 Apply configuration changes:
 
 - **Keyboard shortcut:** `Super + U`
-- **rebuild script:** `rebuild`
-- **nixos-rebuild:** `sudo nixos-rebuild switch --flake ~/NixOS#<HOST>`
-- **nh (current host; `NH_FLAKE` is configured):** `nh os switch`
-- **nh (explicit host):** `nh os switch -H <HOST>`
+- **Terminal:** `rebuild`
+- **Bootstrap from source:** `bash ~/NixOS/scripts/singularity-rebuild.sh`
+
+These build and switch the system live with NH. The installed command changes
+only after activating a generation containing the new package. See the
+[Singularity updates guide](../docs/singularity-safe-updates.md) for details.
+
+To update all floating inputs and switch in one operation, press
+`Super + Shift + U` or run `sysup`. Select
+specific inputs with positional names, e.g. `sysup nixpkgs home-manager`.
+The lockfile is backed up before updating and is not automatically restored
+on failure; source-pinned inputs remain pinned. No clean Git tree is required.
 
 For this machine, use `Singularity`. When additional real hosts are registered, use their canonical configuration names.
 
 ### Rollbacks
 
-List generations:
+Switch to the previous system generation with:
 
 ```bash
-list-gens
+sudo nixos-rebuild switch --rollback
 ```
 
-Rollback to generation N:
+Alternatively, select a previous working generation in the boot menu. Preserve
+previous generations; rollback does not revert source or mutable application data.
+
+### LearnHarness
+
+LearnHarness is installed for Daniil through Home Manager. Its x86-64 Linux
+AppImage is pinned in `pkgs/learnharness.nix`, exposed by `pkgs/default.nix`,
+and selected in `users/daniil/packages.nix`. The package installs the application
+launcher and icon. AppImage self-updates are disabled by leaving `APPIMAGE`
+unset; the upstream update controls remain visible but cannot update this package.
+
+To upgrade, change `version` in `pkgs/learnharness.nix` and obtain the new hash:
 
 ```bash
-rollback N
+nix store prefetch-file --json --hash-type sha256 \
+  https://github.com/amosblomqvist/learnharness/releases/download/v<VERSION>/LearnHarness-<VERSION>-x86_64.AppImage
 ```
 
-Replace `N` with the generation number (e.g., `69`).
+Update `hash`, build the package, and use the safe rebuild workflow above.
+Ensure new package files are added to Git before rebuilding this Git-backed flake.
+Enter provider keys in the application, never in Nix expressions. Mutable state
+lives under `${XDG_CONFIG_HOME:-$HOME/.config}/LearnHarness`; back it up before
+upgrades because a Nix rollback does not undo application data migrations.
 
 ### Keybindings
 

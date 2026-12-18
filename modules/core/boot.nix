@@ -17,14 +17,14 @@
         gfxmodeBios = "1920x1080";
         theme = pkgs.stdenv.mkDerivation {
           pname = "distro-grub-themes";
-          version = "3.1";
+          version = "3.2";
           src = pkgs.fetchFromGitHub {
             owner = "AdisonCavani";
             repo = "distro-grub-themes";
-            rev = "v3.1";
-            hash = "sha256-ZcoGbbOMDDwjLhsvs77C7G7vINQnprdfI37a9ccrmPs=";
+            rev = "v3.2";
+            hash = "sha256-U5QfwXn4WyCXvv6A/CYv9IkR/uDx4xfdSgbXDl5bp9M=";
           };
-          installPhase = "cp -r customize/nixos $out";
+          installPhase = "mkdir -p $out; tar -xf themes/nixos.tar -C $out";
         };
       };
     };

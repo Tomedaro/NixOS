@@ -44,10 +44,21 @@ Run the **NixOS validation** workflow manually with `build_singularity` enabled
 to build `nixosConfigurations.Singularity.config.system.build.toplevel`. This
 builds the complete closure but does not activate, deploy, or publish it.
 
-On Singularity, `rebuild` remains the guarded activation path. `rebuild --full`
-also builds every declared flake check and evaluates all supported variants.
-`scripts/nixos-assist bundle-run` remains the stricter migration path with exact
-HEAD checks, rollback, reports, and phase-specific runtime hooks.
+On Singularity, `rebuild` builds and switches the system live without updating
+inputs. `Super+Shift+U` or `sysup` updates floating inputs and switches in one
+operation; `sysup nixpkgs home-manager` selects named inputs. Validation is
+separate and optional for both operations; see
+[updates and recovery](singularity-safe-updates.md) for backup and failure behavior.
+For example:
+
+```bash
+nh os build -H Singularity ~/NixOS --no-update-lock-file --no-write-lock-file
+nix flake check
+nix run .#check-variants
+```
+
+`scripts/nixos-assist bundle-run` is a separate advanced migration path with
+exact HEAD checks, rollback, reports, and phase-specific runtime hooks.
 
 ## Deliberate omissions
 

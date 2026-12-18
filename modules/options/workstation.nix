@@ -3,6 +3,12 @@
   choices = import ../../lib/choices.nix;
   supportedChoiceNames = set:
     builtins.attrNames (lib.filterAttrs (_: choice: choice.status == "supported") set);
+  selectableBarNames = set:
+    builtins.attrNames (lib.filterAttrs (_: choice:
+        choice.status
+        == "supported"
+        || (choice.status == "experimental" && (choice.selectable or false)))
+      set);
 in {
   options.workstation = {
     user.name = mkOption {
@@ -32,8 +38,8 @@ in {
       };
 
       bar = mkOption {
-        type = types.enum (supportedChoiceNames choices.hyprlandBars);
-        description = "Hyprland shell/bar selection.";
+        type = types.enum (selectableBarNames choices.hyprlandBars);
+        description = "Hyprland shell/bar selection; selectable experimental entries are explicit opt-ins.";
       };
 
       waybarTheme = mkOption {
@@ -109,6 +115,36 @@ in {
       };
     };
 
+    keyboard = mkOption {
+      description = "Ordered keyboard layouts and hardware-specific variants.";
+      default = import ../desktop/hyprland/keyboard-policy.nix;
+      type = types.submodule {
+        options = {
+          defaultProfile = mkOption {type = types.str;};
+          capsOptions = mkOption {type = types.str;};
+          shortcut = mkOption {type = types.str;};
+          profiles = mkOption {
+            type = types.listOf (types.submodule {
+              options = {
+                id = mkOption {type = types.strMatching "[a-z][a-z0-9-]*";};
+                label = mkOption {type = types.str;};
+                short = mkOption {type = types.str;};
+                layout = mkOption {type = types.str;};
+                variant = mkOption {
+                  type = types.str;
+                  default = "";
+                };
+              };
+            });
+          };
+          devices = mkOption {
+            type = types.attrsOf (types.attrsOf types.str);
+            default = {};
+          };
+        };
+      };
+    };
+
     localization = {
       timeZone = mkOption {
         type = types.str;
@@ -138,11 +174,6 @@ in {
       consoleKeymap = mkOption {
         type = types.str;
         description = "Linux console keymap.";
-      };
-
-      capslockAsEscape = mkOption {
-        type = types.bool;
-        description = "Whether Caps Lock is remapped to Escape in desktop configuration.";
       };
     };
   };

@@ -25,9 +25,6 @@ __pycache__/
 *.bak.*
 *REVIEW-*.md
 
-# Local Pi module backup artifacts
-modules/programs/cli/pi.before-*/
-modules/programs/cli/pi/*.before-*
 # Local Pi runtime state
 .atl/
 
@@ -48,4 +45,3 @@ tmp/
 
 # Generated verification artifacts
 /artifacts/
-/modules/programs/ai/artifacts/

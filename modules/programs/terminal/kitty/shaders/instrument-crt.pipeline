@@ -1,0 +1,5 @@
+# Static: redraw with terminal content, never on an animation timer.
+startgroup
+    animation_step 0
+    shaders instrument-crt
+endgroup

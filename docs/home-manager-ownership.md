@@ -12,7 +12,7 @@ Active `home-manager.sharedModules` transport has been eliminated.
   Manager installation compatibility baseline (`home.stateVersion = "26.05"`).
 - `users/daniil/default.nix` is the reusable Home Manager entrypoint for Daniil.
   Its constructor accepts the user-facing choice catalog and selections plus
-  the explicit Pi, editor, desktop, Spicetify, Thunderbird, and pinned personal
+  the explicit editor, desktop, Spicetify, Thunderbird, and pinned personal
   package dependencies, then returns a `homeManager`-class module. It deliberately
   does not set
   `home.stateVersion`, username, UID, or home directory.
@@ -29,10 +29,9 @@ composition root rather than silently applied to every managed account.
 
 Previously dormant alternatives now expose their ownership without becoming
 supported: pure personal implementations are `homeManager`-class modules, while
-mixed Plasma, Neovim, HyprPanel, Noctalia, Caelestia, and NVK implementations have
-separate system and user sides. Their pending, legacy, or experimental catalogue
-status still prevents selection. Missing upstream inputs were not restored and
-no dormant feature was activated.
+mixed Plasma, Neovim, and NVK implementations have separate system and user
+sides. Their pending catalogue status still prevents selection. Missing upstream
+inputs were not restored and no dormant feature was activated.
 The extracted CLI user layer now includes Starship, tmux, lazygit, Cava,
 direnv, and btop as `homeManager`-class modules imported directly by
 `users/daniil/default.nix`. There is no longer an assertion limiting Home Manager
@@ -92,6 +91,15 @@ explicit `userSelections.games` is true. Singularity passes the same gaming
 choice to both system and user composition. Steam, GameMode, Gamescope,
 graphics, firewall, and gaming package policy remain in the system module.
 MangoHud's settings, session-wide integration, and MPV override are preserved.
+
+GeForce NOW launches its official Flatpak directly on Wayland, with its bundled
+Gamescope path disabled. The launcher temporarily sets the selected monitor
+(prefer the Dell S2721DGF, otherwise focused/first) to scale 1 and places GFN
+fullscreen there. Closing GFN, startup failure, or `geforce-now --reset` restores
+declarative Hyprland state; the next launch also recovers interrupted sessions.
+Other monitors retain their geometry and bit depth during the session.
+GFN no longer depends on the host Gamescope package, security wrapper, or socket
+bridge. Steam's Gamescope configuration is unchanged.
 
 B4C validation evaluates a temporary second Home Manager user, checks that
 Daniil's personal payloads do not appear there, and tests that injecting a shared
@@ -154,12 +162,11 @@ selection and flake-input boundaries, while browser profiles remain mutable and
 undeclared; device/administrator utilities are not presumed to be personal
 applications.
 
-Pi is a reusable `homeManager`-class module selected directly by the user root.
-Its package, wrappers, scripts, session path, and home-derived runtime paths are
-unchanged. The module receives only the `mcp-nixos` package constructor used to
-build its pinned MCP server; it no longer receives the complete flake input set.
-The dormant `piNix` package override was removed because this flake has no such
-input and the active package remains Home Manager's `pkgs.pi-coding-agent`.
+Pi's `homeManager`-class source module remains available but is deliberately
+excluded from the active user root.
+The host no longer injects Pi's package or MCP constructor, and the system
+build does not install its wrappers or generate its configuration. Existing
+mutable Pi configuration and memory data are left untouched for separate work.
 
 `lean-ctx` intentionally remains host-installed for now. Pi's copied mutable
 runtime configuration still names `/run/current-system/sw/bin/lean-ctx`; moving

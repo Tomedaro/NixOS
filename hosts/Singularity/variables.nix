@@ -5,11 +5,11 @@
   desktop = "hyprland"; # Choice catalogue: lib/choices.nix
 
   # Theme & Appearance
-  bar = "waybar"; # Choice catalogue: lib/choices.nix
+  bar = "quickshell"; # Choice catalogue: lib/choices.nix
   waybarTheme = "minimal"; # Choice catalogue: lib/choices.nix
   sddmTheme = "astronaut"; # astronaut, black_hole, purple_leaves, jake_the_dog, hyprland_kath
-  defaultWallpaper = "galaxy.webp"; # Change with SUPER + SHIFT + W (Hyprland)
-  hyprlockWallpaper = "galaxy.webp";
+  defaultWallpaper = "instrument-cathode.webp"; # Change with SUPER + SHIFT + W (Hyprland)
+  hyprlockWallpaper = "instrument-cathode.webp";
 
   # Default Applications
   terminal = "kitty"; # Choice catalogue: lib/choices.nix
@@ -35,5 +35,4 @@
   kbdLayout = "us";
   kbdVariant = "colemak_dh_ortho";
   consoleKeymap = "colemak";
-  capslockAsESC = false;
 }

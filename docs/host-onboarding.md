@@ -12,14 +12,22 @@ network identifiers, or machine-specific tuning.
 
 ## Current Singularity rebuild
 
-From the repository:
+Press `Super+U` or run `rebuild` to build and switch the authoritative
+`~/NixOS` checkout live. The installed command changes only after activating a
+generation containing its new package; bootstrap with `nh` on PATH using:
 
 ```bash
-sudo nixos-rebuild switch --flake .#Singularity
+bash ~/NixOS/scripts/singularity-rebuild.sh
 ```
 
-The repository's `rebuild` helper remains the preferred guarded local workflow
-when it is installed.
+For an end-to-end dependency update and live switch, press `Super+Shift+U`
+or run `sysup`; positional names such as
+`sysup nixpkgs home-manager` restrict the update to those inputs. An existing
+lockfile is backed up before NH runs, without automatic restoration on failure.
+Source-pinned inputs remain pinned, and no clean Git tree is required.
+
+See [Singularity updates and recovery](singularity-safe-updates.md) for
+diagnostics, rollback and separately invoked validation.
 
 ## Adding different hardware
 

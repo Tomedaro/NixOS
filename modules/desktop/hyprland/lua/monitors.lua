@@ -28,62 +28,33 @@ hl.monitor({
 
 -- Workspace rules
 
--- Binds workspaces to monitors (like old `workspace =` lines)
+-- Hyprland owns the actual workspace lifecycle and placement. Waybar may
+-- render placeholders for not-yet-instantiated workspaces, but never owns them.
+local function workspace_rules(ids, monitor, default_workspace)
+	for _, id in ipairs(ids) do
+		-- Workspace identity comes from Hyprland IPC; the Lua value type is not
+		-- what caused the missing JSON `id` fields. Keep the selector numeric here.
+		assert(type(id) == "number" and id >= 1, "workspace_rules expects a positive numeric ID")
 
-hl.workspace_rule({
-	workspace = "1",
-	persistent = true,
-	monitor = "eDP-1",
-	default = true,
-})
+		local rule = {
+			workspace = id,
+			persistent = true,
+		}
 
-hl.workspace_rule({
-	workspace = "2",
-	persistent = true,
-	monitor = "eDP-1",
-})
+		if monitor ~= nil then
+			rule.monitor = monitor
+		end
 
-hl.workspace_rule({
-	workspace = "3",
-	persistent = true,
-	monitor = "eDP-1",
-})
+		if id == default_workspace then
+			rule.default = true
+		end
 
-hl.workspace_rule({
-	workspace = "4",
-	persistent = true,
-	monitor = "HDMI-A-1",
-	default = true,
-})
+		hl.workspace_rule(rule)
+	end
+end
 
-hl.workspace_rule({
-	workspace = "5",
-	persistent = true,
-	monitor = "HDMI-A-1",
-})
-
-hl.workspace_rule({
-	workspace = "6",
-	persistent = true,
-	monitor = "HDMI-A-1",
-})
-
-hl.workspace_rule({
-	workspace = "7",
-	persistent = true,
-})
-
-hl.workspace_rule({
-	workspace = "8",
-	persistent = true,
-})
-
-hl.workspace_rule({
-	workspace = "9",
-	persistent = true,
-})
-
-hl.workspace_rule({
-	workspace = "10",
-	persistent = true,
-})
+-- Keep the two everyday monitor clusters stable. Workspaces 7-10 remain
+-- unpinned and can follow whichever monitor you focus/move them to.
+workspace_rules({ 1, 2, 3 }, "eDP-1", 1)
+workspace_rules({ 4, 5, 6 }, "HDMI-A-1", 4)
+workspace_rules({ 7, 8, 9, 10 })

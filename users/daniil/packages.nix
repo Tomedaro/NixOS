@@ -11,12 +11,13 @@
     zoom-us
     google-chrome
     protonup-qt
-    tor-browser
+    # tor-browser
     localsend
     onlyoffice-desktopeditors
-    libreoffice-qt-fresh
+    libreoffice-qt-stable
     signal-desktop
     anki-bin
+    learnharness
 
     # Terminal tools
     fuzzel

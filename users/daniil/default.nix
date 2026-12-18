@@ -1,11 +1,17 @@
 {
   bzmenuPackage,
+  chatgptDesktopPackage,
+  claudeDesktopExtraSource,
+  claudeDesktopOfficialPackage,
   choices,
   devShellsPath,
-  mkMcpNixos,
+  hyprlandPackage,
+  hyprwhsprPackage,
   nixpkgsSource,
   nixvimPackages,
   nvchadModule,
+  perseverancePlanPackage,
+  perseverancePanelPackage,
   spicetifyModule,
   spicetifyPackages,
   thunderbirdTheme,
@@ -32,11 +38,9 @@
       (userSelections)
       bar
       browser
-      capslockAsEscape
       clock24h
       fileManager
       kbdLayout
-      kbdVariant
       lockWallpaper
       terminal
       wallpaper
@@ -49,6 +53,15 @@ in {
   imports =
     [
       (import ./packages.nix {inherit bzmenuPackage ytXPackage;})
+      (import ./chatgpt-desktop.nix {
+        officialPackage = chatgptDesktopPackage;
+        hyprland = userSelections.desktop == "hyprland";
+      })
+      (import ./claude-desktop.nix {
+        extraSource = claudeDesktopExtraSource;
+        officialPackage = claudeDesktopOfficialPackage;
+        hyprland = userSelections.desktop == "hyprland";
+      })
       ../../modules/programs/media/discord
       ../../modules/programs/cli/starship
       ../../modules/programs/cli/tmux
@@ -56,9 +69,13 @@ in {
       ../../modules/programs/cli/cava
       ../../modules/programs/cli/direnv
       ../../modules/programs/cli/btop
-      (import ../../modules/programs/cli/pi {inherit mkMcpNixos;})
       ../../modules/programs/media/obs-studio
       ../../modules/programs/media/mpv
+      ../../modules/services/activitywatch
+      (import ../../modules/services/perseverance {
+        planPackage = perseverancePlanPackage;
+        panelPackage = perseverancePanelPackage;
+      })
       (import ../../modules/programs/media/spicetify {
         inherit spicetifyModule spicetifyPackages;
       })
@@ -71,6 +88,11 @@ in {
       (shellChoice.homeModule homeModuleArgs)
       (desktopChoice.homeModule homeModuleArgs)
     ]
+    ++ (
+      if userSelections.desktop == "hyprland"
+      then [(import ./hyprwhspr.nix {inherit hyprlandPackage hyprwhsprPackage;})]
+      else []
+    )
     ++ (
       if userSelections.games
       then [../../modules/programs/games/mangohud.nix]

@@ -97,27 +97,20 @@ in {
         };
 
         "hyprland/workspaces" = {
+          # Hyprland owns persistence. Waybar renders only real compositor workspaces.
+          # Avoid a second synthetic persistent-workspace source entirely.
+          all-outputs = true;
+          sort-by = "number";
+          show-special = true;
+          special-visible-only = true;
           format = "{icon}";
           format-icons = {
             active = "";
+            special = "󰊠";
             default = "";
           };
-          persistent-workspaces = {
-            "*" = [
-              1
-              2
-              3
-              4
-              5
-              6
-              7
-              8
-              9
-              10
-            ];
-          };
-          on-scroll-up = "hyprctl dispatch workspace +1";
-          on-scroll-down = "hyprctl dispatch workspace -1";
+          on-scroll-up = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'";
+          on-scroll-down = "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'";
           cursor = true;
         };
 
@@ -273,7 +266,7 @@ in {
 
         "custom/system_update" = {
           format = "";
-          on-click = "${terminal} -e rebuild";
+          on-click = "${terminal} --hold -e rebuild";
           min-length = 1;
           max-length = 1;
           tooltip = false;
@@ -339,9 +332,12 @@ in {
           min-length = 7;
           max-length = 7;
           scroll-step = 1;
+          max-volume = 100;
           on-click = "${pkgs.pavucontrol}/bin/pavucontrol -t 4";
+          on-scroll-up = "${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%+ --limit 1.0";
+          on-scroll-down = "${pkgs.wireplumber}/bin/wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 2%- --limit 1.0";
           # on-click = "${pkgs.pamixer}/bin/pamixer --default-source --toggle-mute";
-          tooltip-format = "Input Device: {desc}";
+          tooltip-format = "Input Device: {desc} // software level only";
         };
 
         "group/wireplumber" = {
@@ -471,7 +467,7 @@ in {
 
         "custom/power_menu" = {
           format = "";
-          on-click = "pkill -x wlogout || wlogout -b 4";
+          on-click = "pkill -x wlogout || instrument-power-menu";
           tooltip-format = "Power Menu";
         };
 

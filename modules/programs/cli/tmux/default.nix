@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   dreamsofcode-io-catppuccin-tmux = pkgs.tmuxPlugins.mkTmuxPlugin {
     pluginName = "catppuccin";
-    version = "unstable-2023-01-06";
+    version = "unstable-2023-04-17";
     src = pkgs.fetchFromGitHub {
       owner = "dreamsofcode-io";
       repo = "catppuccin-tmux";

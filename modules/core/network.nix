@@ -71,9 +71,8 @@ in {
 
     # /etc/firewalld zone definitions override the packaged defaults. Keep
     # the lists explicit so adding a service elsewhere cannot silently expose
-    # it on every network. Anki itself is loopback-only; Caddy is the sole
-    # Internet-facing sync boundary and accepts HTTPS only on the trusted home
-    # interface used behind the Bbox port-forward.
+    # it on every network. Anki itself is loopback-only; nginx accepts HTTPS
+    # and ACME HTTP challenges only on the trusted home interface.
     zones = {
       public = {
         services = ["dhcpv6-client"];
@@ -89,6 +88,10 @@ in {
         # the firewall aligned without taking declarative ownership of its
         # manually managed devices, folders, or other Syncthing settings.
         ports = [
+          {
+            port = 80;
+            protocol = "tcp";
+          }
           {
             port = 443;
             protocol = "tcp";

@@ -11,10 +11,6 @@
 
   launcher = pkgs.callPackage ./launcher.nix {
     inherit appId appOrigin;
-    # Keep CAP_SYS_NICE on the compositor itself for the intended scheduling
-    # behavior. The bridge clears inheritable/ambient bits before Flatpak, so
-    # the capability does not cross the sandbox boundary.
-    gamescope = "${config.security.wrapperDir}/gamescope";
     hyprland = config.programs.hyprland.package;
     targetModelRegex = "S2721DGF";
   };
@@ -25,7 +21,7 @@
     name = appId;
     desktopName = "GeForce NOW";
     genericName = "Cloud Gaming";
-    comment = "GeForce NOW through host Gamescope";
+    comment = "GeForce NOW with automatic monitor scaling";
     exec = "${launcher}/bin/geforce-now";
     icon = appId;
     terminal = false;
@@ -51,10 +47,6 @@ in {
     {
       assertion = !isHyprland || config.services.flatpak.enable;
       message = "GeForce NOW integration requires services.flatpak.enable.";
-    }
-    {
-      assertion = !isHyprland || config.programs.gamescope.enable;
-      message = "GeForce NOW integration requires host programs.gamescope.enable.";
     }
   ];
 

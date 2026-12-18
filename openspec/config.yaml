@@ -9,11 +9,9 @@ context: |
   - Host configuration under hosts/
 
   Important implementation languages:
-  - Python for AI tooling, smoke tests, bridges, daemons, and helper scripts
-    under modules/programs/ai/ and modules/programs/cli/pi/
   - Lua for Hyprland window manager configuration under
     modules/desktop/hyprland/lua/
-  - Shell and TypeScript/JavaScript may appear in agent/tooling glue
+  - Shell and Python for helper scripts
 
   This is not a single-language project. Nix remains the system integration
   boundary, but Python and Lua changes are first-class and should be validated
@@ -38,27 +36,21 @@ rules:
   tasks:
     protect_review_workload: true
   apply:
-    test_command: "pi-source-check && nix build .#nixosConfigurations.Singularity.config.system.build.toplevel --no-link --show-trace"
+    test_command: "nix build .#nixosConfigurations.Singularity.config.system.build.toplevel --no-link --show-trace"
   verify:
-    test_command: "pi-source-check && nix flake check --show-trace && nix build .#nixosConfigurations.Singularity.config.system.build.toplevel --no-link --show-trace"
+    test_command: "nix flake check --show-trace && nix build .#nixosConfigurations.Singularity.config.system.build.toplevel --no-link --show-trace"
 
 testing:
   detected: "2026-06-12"
   runner:
     command: "nix flake check --show-trace"
-    framework: "Nix flake checks plus targeted Python smoke tests"
+    framework: "Nix flake checks"
   layers:
-    unit: "targeted Python smoke tests; 73 standalone scripts in modules/programs/ai/tests/ pass via nix-shell -p python3"
+    unit: "Nix flake checks"
     integration: "Nix flake check and NixOS system closure build without activation"
     e2e: "manual nixos-rebuild test only with explicit approval"
   commands:
-    unit:
-      - scope: "Pi module source checks"
-        command: "pi-source-check"
-        framework: "custom repository check"
-      - scope: "Python smoke tests (individual)"
-        command: "nix-shell -p python3 --run 'python3 <smoke-test-file>'"
-        framework: "standalone Python smoke tests; select files based on changed paths under modules/programs/ai/tests/"
+    unit: []
     integration:
       - scope: "flake"
         command: "nix flake check --show-trace"

@@ -41,4 +41,11 @@
   # Thermal and Noise Management
   services.thermald.enable = true;
   services.throttled.enable = true;
+  # throttled subscribes to UPower's system-bus power-source interface.
+  # This dependency belongs to Intel power management, not the selected bar.
+  services.upower.enable = true;
+  systemd.services.throttled = {
+    requires = ["upower.service"];
+    after = ["upower.service"];
+  };
 }

@@ -59,14 +59,6 @@ deferred profile constructors.
 
 - Plasma 6 is pending until its Plasma Manager integration is refreshed against the
   current upstream Home Manager module.
-- HyprPanel is legacy: upstream archived the project on 2026-04-27 in favor of
-  Wayle. The checked-in HyprPanel module remains historical source; a future Wayle
-  integration should be added independently rather than pretending HyprPanel is
-  maintained.
-- Noctalia is legacy: the checked-in module targets Noctalia Shell v4. A future v5
-  integration is a migration, not an in-place dependency bump.
-- Caelestia is experimental until the checked-in settings are validated against a
-  pinned stable upstream release.
 - The standalone Neovim choice is pending. Its historical external personal-config
   input is not restored merely to preserve an old selector; the replacement should
   be self-contained or use a current maintained integration.
@@ -101,8 +93,8 @@ nix run .#check-variants
 
 The app starts a fresh `nix eval` process for each selected variant so evaluator
 memory is released between configurations. `--list` shows the matrix, and individual
-names can be supplied when a change affects only one integration. `rebuild --full`
-runs the complete serial matrix in addition to the normal flake checks.
+names can be supplied when a change affects only one integration. Run this
+matrix separately when needed; routine `rebuild` does not run it.
 
 Automatic CI also runs this exact serial matrix after evaluating every real
 `nixosConfigurations` host. It does not promote variants into hosts or build

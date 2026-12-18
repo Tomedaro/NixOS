@@ -1,0 +1,44 @@
+import QtQuick
+
+QtObject {
+    property bool compact: false
+    property bool atmosphere: false
+    property bool reducedMotion: true
+
+    readonly property color canvas: "@canvas@"
+    readonly property color surface: "@surface@"
+    readonly property color surfaceHover: "@surfaceHover@"
+    readonly property color surfaceSelected: "@surfaceSelected@"
+    readonly property color textPrimary: "@textPrimary@"
+    readonly property color textMuted: "@textMuted@"
+    readonly property color accent: "@accent@"
+    readonly property color focus: "@focus@"
+    readonly property color border: "@border@"
+    readonly property color controlBorder: "@controlBorder@"
+    readonly property color success: "@success@"
+    readonly property color warning: "@warning@"
+    readonly property color error: "@error@"
+    readonly property color disabledSurface: "@disabledSurface@"
+
+    readonly property string fontFamily: "@fontFamily@"
+    readonly property int textSize: compact ? @uiSize@ : @uiSize@ + 1
+    readonly property int labelSize: compact ? 11 : 12
+    readonly property int headingSize: compact ? 24 : 30
+    readonly property int spacing: compact ? @spacing@ : @spacing@ + 4
+    readonly property int padding: compact ? @padding@ : @padding@ + 8
+    readonly property int controlHeight: compact ? @controlHeight@ : @controlHeight@ + 8
+    readonly property int barHeight: @barHeight@
+    readonly property int cornerRadius: @cornerRadius@
+    readonly property int popupRadius: @popupRadius@
+    readonly property color tooltipSurface: "@tooltipSurface@"
+    readonly property int tooltipWidth: 360
+    readonly property int tooltipHeight: 360
+    readonly property int tooltipPadding: 12
+    readonly property int tooltipDelay: 450
+    readonly property int lineWidth: 1
+    readonly property int focusWidth: 2
+    readonly property int transitionMs: reducedMotion ? 0 : 120
+    readonly property real scanlineOpacity: 0.035
+    readonly property color scanlineInk: "#000000"
+    readonly property int scanlinePitch: 4
+}

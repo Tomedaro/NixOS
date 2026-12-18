@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -53,6 +54,7 @@ in {
       selectedDesktop.module
 
       ../../modules/programs/cli/omp
+      ../../modules/programs/claude-desktop/system.nix
       ../../modules/programs/misc/tlp
       ../../modules/programs/misc/thunar
       ../../modules/programs/misc/virt-manager
@@ -69,10 +71,6 @@ in {
       ../../modules/core/flatpak.nix
       ../../modules/programs/games/geforce-now
     ];
-
-  # Keep automatic garbage collection off during the staged hardening rollout.
-  # A single retention policy will be reintroduced after rollback is proven.
-  programs.nh.clean.enable = lib.mkForce false;
 
   workstation = {
     user.name = vars.username;
@@ -112,7 +110,6 @@ in {
       xkbLayout = vars.kbdLayout;
       xkbVariant = vars.kbdVariant;
       consoleKeymap = vars.consoleKeymap;
-      capslockAsEscape = vars.capslockAsESC;
     };
   };
 
@@ -122,12 +119,21 @@ in {
     imports = [
       (import ../../users/daniil {
         bzmenuPackage = inputs.bzmenu.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        chatgptDesktopPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.chatgpt;
+        claudeDesktopExtraSource = inputs.claude-desktop-extra;
+        claudeDesktopOfficialPackage = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop;
         inherit choices;
+        hyprlandPackage = config.programs.hyprland.package;
+        hyprwhsprPackage = pkgs.callPackage ../../pkgs/hyprwhspr {
+          upstreamPackage = inputs.hyprwhspr.packages.${pkgs.stdenv.hostPlatform.system}.hyprwhspr-qwen;
+          hyprlandPackage = config.programs.hyprland.package;
+        };
         devShellsPath = "${self}/dev-shells";
-        mkMcpNixos = inputs.mcp-nixos.lib.mkMcpNixos;
         nixpkgsSource = inputs.nixpkgs;
         nixvimPackages = inputs.nixvim.packages;
         nvchadModule = inputs.nvchad4nix.homeManagerModules.default;
+        perseverancePlanPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.plan;
+        perseverancePanelPackage = inputs.perseverance-ai.packages.${pkgs.stdenv.hostPlatform.system}.panel;
         spicetifyModule = inputs.spicetify-nix.homeManagerModules.default;
         spicetifyPackages = inputs.spicetify-nix.legacyPackages;
         thunderbirdTheme = inputs.thunderbird-catppuccin;
@@ -143,12 +149,10 @@ in {
             fileManager
             games
             kbdLayout
-            kbdVariant
             shell
             terminal
             waybarTheme
             ;
-          capslockAsEscape = vars.capslockAsESC;
           lockWallpaper = vars.hyprlockWallpaper;
           wallpaper = vars.defaultWallpaper;
         };

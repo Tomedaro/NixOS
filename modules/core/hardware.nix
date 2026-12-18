@@ -1,10 +1,16 @@
-{config, ...}: let
+{
+  config,
+  lib,
+  ...
+}: let
   hostname = config.networking.hostName;
   bluetoothSupport = config.workstation.hardware.bluetooth;
 in {
   hardware = {
+    # External monitor DDC/CI: loads i2c-dev and grants local-seat access to /dev/i2c-*.
+    i2c.enable = true;
+
     logitech.wireless.enable = false;
-    logitech.wireless.enableGraphical = false;
     graphics.enable = true;
     enableRedistributableFirmware = true;
     keyboard.qmk.enable = true;

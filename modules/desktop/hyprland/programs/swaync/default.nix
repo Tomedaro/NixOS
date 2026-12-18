@@ -1,4 +1,6 @@
 {pkgs, ...}: let
+  instrument = import ../../../../themes/instrument.nix;
+  inherit (instrument) palette font geometry;
   gamemode = pkgs.callPackage ../../scripts/gamemode.nix {};
   togglepowermode = pkgs.callPackage ../../scripts/togglepowermode.nix {};
 in {
@@ -22,7 +24,7 @@ in {
       timeout = 6;
       timeout-low = 3;
       timeout-critical = 0;
-      fit-to-screen = false;
+      fit-to-screen = true;
       control-center-width = 400;
       control-center-height = 940;
       notification-window-width = 375;
@@ -83,7 +85,7 @@ in {
               }
               {
                 label = "  Logout";
-                command = "hyprctl dispatch exit 0";
+                command = "hyprshutdown";
               }
               {
                 label = "  Lock";
@@ -105,7 +107,7 @@ in {
         };
         mpris = {
           image-size = 96;
-          image-radius = 4;
+          image-radius = geometry.controlRadius;
         };
         notifications = {
           text = "Notifications";
@@ -193,425 +195,97 @@ in {
       };
     };
     style = ''
-      @define-color shadow rgba(0, 0, 0, 0.25);
-      /*
-      *
-      * Catppuccin Mocha palette
-      * Maintainer: rubyowo
-      *
-      */
-
-      @define-color base   #1E1D2E;
-      @define-color mantle #181825;
-      @define-color crust  #11111b;
-
-      @define-color text     #cdd6f4;
-      @define-color subtext0 #a6adc8;
-      @define-color subtext1 #bac2de;
-
-      @define-color surface0 #313244;
-      @define-color surface1 #45475a;
-      @define-color surface2 #585b70;
-
-      @define-color overlay0 #6c7086;
-      @define-color overlay1 #7f849c;
-      @define-color overlay2 #9399b2;
-
-      @define-color blue      #89b4fa;
-      @define-color lavender  #b4befe;
-      @define-color sapphire  #74c7ec;
-      @define-color sky       #89dceb;
-      @define-color teal      #94e2d5;
-      @define-color green     #a6e3a1;
-      @define-color yellow    #f9e2af;
-      @define-color peach     #fab387;
-      @define-color maroon    #eba0ac;
-      @define-color red       #f38ba8;
-      @define-color mauve     #cba6f7;
-      @define-color pink      #f5c2e7;
-      @define-color flamingo  #f2cdcd;
-      @define-color rosewater #f5e0dc;
-
-      @define-color base_lighter  #1e1e2e;
-      @define-color mauve_lighter #caa6f7;
-
       * {
-        font-family: "JetBrainsMono NFM SemiBold", monospace;
-        border-radius: 8px;
-      }
-
-      .notification {
-        background: @theme_bg_color;
-        border: 1px solid @theme_selected_bg_color;
-        border-radius: 8px;
-        margin: 6px 0;
-      }
-
-      .notification-action {
-        border: 2px solid;
-        border-top: none;
-      }
-
-      .close-button {
-        background: transparent;
-        color: transparent;
-      }
-
-      /*** Notification ***/
-      /* Notification header */
-      .summary {
-        color: @theme_text_color;
-        font-size: 16px;
-        background: transparent;
+        font-family: "${font.mono}", monospace;
+        font-size: ${toString font.uiSize}px;
+        color: ${palette.textPrimary};
         text-shadow: none;
-        font-size: 16px;
+        box-shadow: none;
       }
-
-      .time {
-        color: @subtext0;
-        /* color: alpha(@theme_text_color, 0.9); */
-        font-size: 16px;
+      notificationwindow, blankwindow, .blank-window, .floating-notifications {
         background: transparent;
-        font-size: 16px;
-        text-shadow: none;
-        margin-right: 18px;
+        border: none;
       }
-
-      .body {
-        background: transparent;
-        font-size: 15px;
-        font-weight: 500;
-        color: @subtext1;
-        /* color: alpha(@theme_text_color, 0.9); */
-        text-shadow: none;
-      }
-
-      /* The "Notifications" and "Do Not Disturb" text widget */
-      .top-action-title {
-        color: @theme_text_color;
-        /* color: @theme_text_color; */
-        text-shadow: none;
-      }
-
       .control-center {
-        background: alpha(@theme_bg_color, .80);
-        border-radius: 8px;
-        border: 1px solid @theme_selected_bg_color;
+        background: ${palette.canvas};
+        border: ${toString geometry.borderWidth}px solid ${palette.border};
+        border-radius: ${toString geometry.rounding}px;
+        padding: ${toString geometry.padding}px;
       }
-
-      .control-center .notification-row:focus,
-      .control-center .notification-row:hover {
-        opacity: 1;
-        border-radius: 8px;
-      }
-
-      .notification-row {
-        outline: none;
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        border: none;
-        /* background: alpha(@mantle, .80); */
-      }
-
-      .notification-group {
+      .notification-row, .notification-group {
         background: transparent;
         border: none;
       }
-
-      /*** Widgets ***/
-
-      /* Title widget */
-      .widget-title {
-        margin: 0px;
-        background: transparent;
-        /* background: @theme_bg_color; */
-        border-radius: 4px 4px 0px 0px;
-        /* border: 1px solid @surface1; */
-        border-radius: 8px;
-        border-bottom: none;
+      .notification {
+        background: ${palette.surface};
+        border: 1px solid ${palette.border};
+        border-radius: ${toString geometry.controlRadius}px;
+        margin: 4px;
       }
-
-      .widget-title > label {
-        margin: 18px 10px;
-        font-size: 20px;
-        font-weight: 500;
+      .notification-row:focus .notification, .notification-row:hover .notification {
+        border-color: ${palette.focus};
       }
-
-      .widget-title > button {
-        font-weight: 700;
-        padding: 7px 3px;
-        margin-right: 10px;
-        background: transparent;
-        color: @theme_text_color;
-        /* color: @theme_text_color; */
-        border: none;
-        /* border: none; */
-        border-radius: 4px;
+      .notification.critical { border-color: ${palette.error}; }
+      .summary { color: ${palette.textPrimary}; font-weight: bold; }
+      .body {
+        font-family: "${font.body}", sans-serif;
+        color: ${palette.textPrimary};
       }
-      .widget-title > button:hover {
-        background: @base;
-        /* background: alpha(currentColor, 0.1); */
+      .time { color: ${palette.textMuted}; margin-right: 12px; }
+      .close-button, button {
+        background: ${palette.surface};
+        color: ${palette.textPrimary};
+        border: 1px solid ${palette.controlBorder};
+        border-radius: ${toString geometry.controlRadius}px;
+        padding: 5px 8px;
       }
-
-      /* Label widget */
-      .widget-label {
-        margin: 0px;
-        padding: 0px;
-        min-height: 5px;
-        background: alpha(@theme_bg_color, .80);
-        /* background: @theme_bg_color; */
-        border-radius: 0px 0px 4px 4px;
-        /* border: 1px solid @surface1; */
-        border-top: none;
+      button:hover { background: ${palette.surfaceHover}; }
+      button:focus { border-color: ${palette.focus}; }
+      button:checked, .toggle:checked {
+        background: ${palette.surfaceSelected};
+        color: ${palette.focus};
+        border-color: ${palette.accent};
       }
-      .widget-label > label {
-        font-size: 15px;
-        font-weight: 400;
+      button:disabled { background: ${palette.disabledSurface}; color: ${palette.textMuted}; }
+      .notification-action { margin: 3px; }
+      .widget-title, .widget-dnd, .widget-menubar, .widget-volume,
+      .widget-backlight, .widget-mpris, .widget-buttons-grid {
+        margin: 4px 0;
       }
-
-      /* Menubar */
-      .widget-menubar {
-        background: transparent;
-        /* background: @theme_bg_color; */
-        /* border: 1px solid @surface1; */
-        border-radius: 4px;
-        border-top: none;
-        border-bottom: none;
-      }
-      .widget-menubar > box > box {
-        margin: 5px 5px 5px 5px;
-        min-height: 40px;
-        border-radius: 4px;
-        background: transparent;
-      }
-      .widget-menubar > box > box > button {
-        background: alpha(@theme_bg_color, .80);
-        /* background: alpha(currentColor, 0.05); */
-        min-width: 185px;
-        min-height: 50px;
-        margin-right: 25px;
-        font-size: 14px;
-        padding: 5px;
-      }
-      .widget-menubar > box > box > button:nth-child(2) {
-        margin-right: 0px;
-        padding-top: 5px;
-      }
-      .widget-menubar button:hover {
-        background: @theme_selected_bg_color;
-        /* background: alpha(currentColor,0.1); */
-        box-shadow: none;
-      }
-
-      .widget-menubar > box > revealer > box {
-        margin: 5px 10px 5px 10px;
-        background: alpha(@theme_bg_color, .80);
-        /* background: alpha(currentColor, 0.05); */
-        border-radius: 4px;
-      }
-      .widget-menubar > box > revealer > box > button {
-        background: transparent;
-        min-height: 50px;
-        padding: 0px;
-        margin: 5px;
-      }
-
-      /* Buttons grid */
-      .widget-buttons-grid {
-        /* background-color: @theme_bg_color; */
-        background: transparent;
-        /* border: 1px solid @surface1; */
-        border-top: none;
-        border-bottom: none;
-        font-size: 14px;
-        font-weight: 500;
-        margin: 0px;
-        padding: 0px;
-        border-radius: 0px;
-      }
-
-      .widget-buttons-grid > flowbox > flowboxchild {
-        background: @theme_bg_color;
-        /* background: alpha(currentColor, 0.05); */
-        border-radius: 4px;
-        min-height: 40px;
-        min-width: 85px;
-        margin: 5px;
-        padding: 0px;
-      }
-
-      .widget-buttons-grid > flowbox > flowboxchild > button {
-        background: transparent;
-        border-radius: 4px;
-        margin: 0px;
-        border: none;
-        box-shadow: none;
-      }
-
-
-      .widget-buttons-grid > flowbox > flowboxchild > button:hover {
-        background: @theme_selected_bg_color;
-        /* background: alpha(currentColor, 0.1); */
-      }
-
-      /* Mpris widget */
-      .widget-mpris {
+      .widget-title > label { color: ${palette.accent}; font-weight: bold; font-size: 16px; }
+      .widget-menubar button, .widget-buttons-grid button { margin: 3px; }
+      .widget-mpris-player {
+        background: ${palette.surface};
+        border: 1px solid ${palette.border};
+        border-radius: ${toString geometry.controlRadius}px;
         padding: 8px;
-        border-radius: 8px;
-        padding-bottom: 15px;
-        margin-bottom: 0px;
       }
-      .widget-mpris > box > button,
-      .widget-mpris-player,
-      .widget-mpris-album-art, {
-        box-shadow: none;
-        margin: 10px 0 0 0;
-        padding: 5px 10px;
-        border-radius: 8px;
-      }
-
-      /* Backlight and volume widgets */
-      .widget-backlight,
-      .widget-volume {
-        background: transparent;
-        /* background-color: @theme_bg_color; */
-        border-top: none;
-        border-bottom: none;
-        font-size: 13px;
-        font-weight: 600;
-        border-radius: 0px;
-        margin: 0px;
-        padding: 0px;
-      }
-      .widget-volume > box {
-        background: alpha(@theme_bg_color, .80);
-        /* background: alpha(currentColor, 0.05); */
-        border-radius: 4px;
-        margin: 5px 10px 5px 10px;
-        min-height: 50px;
-      }
-      .widget-volume > box > label {
-        min-width: 50px;
-        padding: 0px;
-      }
-      .widget-volume > box > button {
-        min-width: 50px;
-        box-shadow: none;
-        padding: 0px;
-      }
-      .widget-volume > box > button:hover {
-        /* background: alpha(currentColor, 0.05); */
-        background: @surface0;
-      }
-      .widget-volume > revealer > list {
-        background: alpha(@theme_bg_color, .80);
-        /* background: alpha(currentColor, 0.05); */
-        border-radius: 4px;
-        margin-top: 5px;
-        padding: 0px;
-      }
-      .widget-volume > revealer > list > row {
-        padding-left: 10px;
-        min-height: 40px;
-        background: transparent;
-      }
-      .widget-volume > revealer > list > row:hover {
-        background: transparent;
-        box-shadow: none;
-        border-radius: 4px;
-      }
-      .widget-backlight > scale {
-        background: alpha(@theme_bg_color, .80);
-        /* background: alpha(currentColor, 0.05); */
-        border-radius: 0px 4px 4px 0px;
-        margin: 5px 10px 5px 0px;
-        padding: 0px 10px 0px 0px;
-        min-height: 50px;
-      }
-      .widget-backlight > label {
-        background: @surface0;
-        /* background: alpha(currentColor, 0.05); */
-        margin: 5px 0px 5px 10px;
-        border-radius: 4px 0px 0px 4px;
-        padding: 0px;
-        min-height: 50px;
-        min-width: 50px;
-      }
-
-      /* DND widget */
-      .widget-dnd {
-        margin: 6px 10px;
-        padding: 0 12px;
-        font-size: 1.2rem;
-      }
-
-      .widget-dnd > switch {
-        background: alpha(@theme_bg_color, .80);
-        font-size: initial;
-        border-radius: 8px;
-        box-shadow: none;
-        padding: 2px;
-      }
-
-      .widget-dnd > switch:hover {
-        background: alpha(@theme_selected_bg_color, .80);
-      }
-
-      .widget-dnd > switch:checked {
-        background: @theme_fg_color;
-      }
-
-      .widget-dnd > switch:checked:hover {
-        background: alpha(@theme_fg_color, .80);
-      }
-
-      .widget-dnd > switch slider {
-        background: alpha(@theme_selected_bg_color, .80);
-        border-radius: 6px;
-      }
-
-      /* Toggles */
-      .toggle:checked {
-        background: @surface1;
-        /* background: @theme_selected_bg_color; */
-      }
-      /*.toggle:not(:checked) {
-        color: rgba(128, 128, 128, 0.5);
-      }*/
-      .toggle:checked:hover {
-        background: @surface2;
-        /* background: alpha(@theme_selected_bg_color, 0.75); */
-      }
-
+      .widget-mpris-album-art { border-radius: ${toString geometry.controlRadius}px; }
       scale trough {
-        border-radius: 4px;
-        background: @surface0;
-        /* background: alpha(currentColor, 0.1); */
+        min-height: 6px;
+        background: ${palette.surfaceHover};
+        border-radius: ${toString geometry.controlRadius}px;
       }
-
+      scale highlight { background: ${palette.accent}; }
       scale slider {
-        background: @theme_fg_color;
+        min-height: 14px;
+        min-width: 14px;
+        background: ${palette.textPrimary};
+        border-radius: ${toString geometry.controlRadius}px;
       }
-      scale slider:hover {
+      switch {
+        background: ${palette.surfaceHover};
+        border: 1px solid ${palette.controlBorder};
+        border-radius: ${toString geometry.controlRadius}px;
       }
-
-      /* Hide scrollbars */
-      scrollbar,
-      scrollbar * {
-        all: unset;
-        min-width: 0px;
-        min-height: 0px;
+      switch:checked { background: ${palette.accent}; }
+      switch slider { background: ${palette.textPrimary}; border-radius: ${toString geometry.controlRadius}px; }
+      tooltip {
+        background: ${palette.tooltipSurface};
+        border: 1px solid ${palette.controlBorder};
+        border-radius: ${toString geometry.controlRadius}px;
       }
-
-      scrollbar slider {
-        background: transparent;
-      }
-
-      scrollbar.vertical,
-      scrollbar.horizontal {
-        background: transparent;
-      }
+      tooltip label { color: ${palette.textPrimary}; }
     '';
   };
 }

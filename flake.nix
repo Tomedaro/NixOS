@@ -3,7 +3,16 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    hyprland.url = "github:hyprwm/Hyprland";
+    hyprland.url = "github:hyprwm/Hyprland/df680d40f81fb72b4f222a427088ff643279b89f";
+    # Match the compositor's upstream dependency cohort; verify a real boot
+    # before promoting this isolated update candidate to known-good.
+    hyprland.inputs.nixpkgs.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
+    # Keep the tested Qwen/Python sidecar cohort pinned with upstream.
+    hyprwhspr.url = "github:goodroot/hyprwhspr/9ba73fd35e312ba1a486fba8f2ee409a7ed6adec";
+    waybar = {
+      url = "github:Alexays/Waybar";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -19,7 +28,7 @@
 
     # Editors
     nixvim = {
-      url = "github:niksingh710/nvix"; # Personal fork — keep yours
+      url = "github:semi710/nvix/1a4b85289354d5e38dff1e9e1fc4f5c2c1bbd495";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nvchad4nix = {
@@ -62,12 +71,23 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Desktop: Anthropic's .deb plus the Extra patch layer. Consumed as
+    # a plain source pin; see docs/claude-desktop.md before updating.
+    claude-desktop-extra = {
+      url = "github:patrickjaja/claude-desktop-extra";
+      flake = false;
+    };
+
     # Personal inputs
     yt-x = {
       url = "github:Benexl/yt-x";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     bzmenu.url = "github:e-tho/bzmenu";
+    # Perseverance AI planner, pinned by flake.lock with its own tested nixpkgs.
+    # Deploy a new planner commit by pushing it to GitHub, then
+    # `nix flake update perseverance-ai` and a rebuild.
+    perseverance-ai.url = "github:Tomedaro/perseverance-ai";
   };
 
   outputs = {
@@ -133,6 +153,15 @@
           inherit inputs workstationSettings choices;
         };
       };
+
+    singularity = mkHost {host = "Singularity";};
+    instrument = import ./modules/desktop/hyprland/programs/quickshell/package.nix {
+      inherit lib;
+      pkgs = singularity.pkgs;
+      hyprlandPackage = singularity.config.programs.hyprland.package;
+      clock24h = singularity.config.workstation.localization.clock24h;
+      keyboardPolicy = singularity.config.workstation.keyboard;
+    };
 
     variantsFor = {
       prefix,
@@ -286,8 +315,11 @@
     overlays = repoOverlays;
     formatter = forAllToolSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
 
+    packages.x86_64-linux.hyprwhspr =
+      singularity.config.home-manager.users.${singularity.config.workstation.user.name}.programs.hyprwhspr.package;
+
     nixosConfigurations = {
-      Singularity = mkHost {host = "Singularity";};
+      Singularity = singularity;
     };
 
     # Variant configurations are deliberately lazy and live outside `checks`.
@@ -322,6 +354,33 @@
       meta.description = "Evaluate supported non-baseline workstation variants serially";
     };
 
+    apps.x86_64-linux.instrument-keyboard = {
+      type = "app";
+      program = lib.getExe instrument.keyboard;
+      meta.description = "Select synchronized keyboard layouts";
+    };
+
+    apps.x86_64-linux.instrument-preview = {
+      type = "app";
+      program = lib.getExe instrument.preview;
+      meta.description = "Preview the Instrument shell components without replacing the desktop";
+    };
+    apps.x86_64-linux.instrument-check = {
+      type = "app";
+      program = lib.getExe instrument.check;
+      meta.description = "Check packaged Instrument models against isolated service fixtures";
+    };
+    apps.x86_64-linux.instrument-trial = {
+      type = "app";
+      program = lib.getExe instrument.trial;
+      meta.description = "Try the Instrument bar and compositor preset with automatic Waybar recovery";
+    };
+    apps.x86_64-linux.instrument-layout-trial = {
+      type = "app";
+      program = lib.getExe instrument.layoutTrial;
+      meta.description = "Try centered workspace layouts without restarting the bar or changing Hyprland";
+    };
+
     checks.x86_64-linux = let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       policyConfig = self.nixosConfigurations.Singularity.config;
@@ -352,14 +411,14 @@
         "21027/udp"
         "38459/tcp"
         "38459/udp"
+        "80/tcp"
         "443/tcp"
       ];
       ankiSyncHostname = policyConfig.workstation.network.ankiSyncHostname;
       ankiServiceConfig = policyConfig.systemd.services.anki-sync-server.serviceConfig;
       ankiServiceEnvironment = ankiServiceConfig.Environment;
       ankiLoadCredential = ankiServiceConfig.LoadCredential;
-      ankiCaddyGlobalConfig = policyConfig.services.caddy.globalConfig;
-      ankiCaddyConfig = policyConfig.services.caddy.virtualHosts.${ankiSyncHostname}.extraConfig;
+      ankiNginxHost = policyConfig.services.nginx.virtualHosts.${ankiSyncHostname};
       countPackage = name: packages:
         builtins.length (builtins.filter (package: lib.getName package == name) packages);
       homePackages = policyConfig.home-manager.users.${policyUsername}.home.packages;
@@ -386,6 +445,20 @@
           ${pkgs.bash}/bin/bash -n scripts/nixos-assist
           find scripts -type f -name '*.sh' -print0 \
             | xargs -0 -r ${pkgs.bash}/bin/bash -n
+          touch "$out"
+        '';
+
+      generated-rebuild-syntax =
+        pkgs.runCommand "generated-rebuild-syntax-check" {
+          nativeBuildInputs = [pkgs.bash];
+        } ''
+          ${pkgs.bash}/bin/bash -n ${
+            import ./modules/scripts/rebuild.nix {
+              inherit pkgs;
+              config = policyConfig;
+              nixosConfigurationName = "Singularity";
+            }
+          }/bin/rebuild
           touch "$out"
         '';
 
@@ -574,171 +647,173 @@
           touch "$out"
         '';
 
-      system-policy = assert policyConfig.system.stateVersion == "26.05";
-      assert policyConfig.home-manager.users.${policyUsername}.home.stateVersion == "26.05";
-      assert policyConfig.services.openssh.enable == false;
-      assert policyConfig.users.users.${policyUsername}.initialPassword == null;
-      assert policyGroups == expectedPolicyGroups;
-      assert policyConfig.services.printing.enable == false;
-      assert policyConfig.hardware.sane.enable == false;
-      assert policyConfig.virtualisation.docker.enable == false;
-      assert policyConfig.virtualisation.libvirtd.enable == true;
-      assert policyConfig.programs.virt-manager.enable == true;
-      assert policyConfig.services.qemuGuest.enable == false;
-      assert policyConfig.services.spice-vdagentd.enable == false;
-      assert policyConfig.services.spice-webdavd.enable == false;
-      assert policyConfig.nix.settings.trusted-users == ["root"];
-      assert policyConfig.nix.settings.allowed-users == [policyUsername];
-      assert policyConfig.nix.settings.accept-flake-config == false;
-      assert policyConfig.programs.nh.clean.enable == false;
-        pkgs.runCommand "workstation-system-policy-check" {} ''
-          touch "$out"
-        '';
+      system-policy =
+        assert policyConfig.system.stateVersion == "26.05";
+        assert policyConfig.home-manager.users.${policyUsername}.home.stateVersion == "26.05";
+        assert policyConfig.services.openssh.enable == false;
+        assert policyConfig.users.users.${policyUsername}.initialPassword == null;
+        assert policyGroups == expectedPolicyGroups;
+        assert policyConfig.services.printing.enable == false;
+        assert policyConfig.hardware.sane.enable == false;
+        assert policyConfig.virtualisation.docker.enable == false;
+        assert policyConfig.virtualisation.libvirtd.enable == true;
+        assert policyConfig.programs.virt-manager.enable == true;
+        assert policyConfig.services.qemuGuest.enable == false;
+        assert policyConfig.services.spice-vdagentd.enable == false;
+        assert policyConfig.services.spice-webdavd.enable == false;
+        assert policyConfig.nix.settings.trusted-users == ["root"];
+        assert policyConfig.nix.settings.allowed-users == [policyUsername];
+        assert policyConfig.nix.settings.accept-flake-config == false;
+        assert policyConfig.programs.nh.clean.enable == false;
+          pkgs.runCommand "workstation-system-policy-check" {} ''
+            touch "$out"
+          '';
 
-      firewall-policy = assert policyConfig.networking.firewall.enable == false;
-      assert policyConfig.networking.nftables.enable == true;
-      assert policyConfig.networking.nftables.flushRuleset == false;
-      assert policyConfig.networking.nftables.ruleset == "";
-      assert policyConfig.networking.nftables.rulesetFile == null;
-      assert policyConfig.networking.nftables.tables == {};
-      assert policyConfig.virtualisation.libvirtd.firewallBackend == "iptables";
-      assert policyConfig.services.firewalld.enable == true;
-      assert policyConfig.services.firewalld.settings.DefaultZone == "public";
-      assert policyConfig.services.firewalld.settings.FirewallBackend == "nftables";
-      assert policyConfig.services.firewalld.zones.public.forward == false;
-      assert policyConfig.services.firewalld.zones.home.forward == false;
-      assert policyConfig.services.firewalld.zones.public.masquerade == false;
-      assert policyConfig.services.firewalld.zones.home.masquerade == false;
-      assert policyConfig.services.firewalld.zones.public.interfaces == [];
-      assert policyConfig.services.firewalld.zones.home.interfaces == [];
-      assert policyConfig.services.firewalld.zones.public.sources == [];
-      assert policyConfig.services.firewalld.zones.home.sources == [];
-      assert policyConfig.services.firewalld.zones.public.protocols == [];
-      assert policyConfig.services.firewalld.zones.home.protocols == [];
-      assert policyConfig.services.firewalld.zones.public.sourcePorts == [];
-      assert policyConfig.services.firewalld.zones.home.sourcePorts == [];
-      assert policyConfig.services.firewalld.zones.public.forwardPorts == [];
-      assert policyConfig.services.firewalld.zones.home.forwardPorts == [];
-      assert policyConfig.services.firewalld.zones.public.rules == [];
-      assert policyConfig.services.firewalld.zones.home.rules == [];
-      assert trustedConnectionUuids != [];
-      assert firewallPublicServices == expectedPublicServices;
-      assert firewallHomeServices == expectedHomeServices;
-      assert firewallPublicPorts == expectedPublicPorts;
-      assert firewallHomePorts == expectedHomePorts;
-      assert policyConfig.services.adguardhome.enable == false;
-      assert policyConfig.services.unbound.enable == false;
-      assert policyConfig.services.minidlna.enable == false;
-      assert policyConfig.services.syncthing.openDefaultPorts == false;
-      assert !(builtins.hasAttr "syncthing-init" policyConfig.systemd.services);
-      assert policyConfig.programs.steam.remotePlay.openFirewall == false;
-      assert policyConfig.programs.steam.dedicatedServer.openFirewall == false;
-      assert policyConfig.programs.steam.localNetworkGameTransfers.openFirewall == false;
-        pkgs.runCommand "workstation-firewall-policy-check" {} ''
-          touch "$out"
-        '';
+      firewall-policy =
+        assert policyConfig.networking.firewall.enable == false;
+        assert policyConfig.networking.nftables.enable == true;
+        assert policyConfig.networking.nftables.flushRuleset == false;
+        assert policyConfig.networking.nftables.ruleset == "";
+        assert policyConfig.networking.nftables.rulesetFile == null;
+        assert policyConfig.networking.nftables.tables == {};
+        assert policyConfig.virtualisation.libvirtd.firewallBackend == "iptables";
+        assert policyConfig.services.firewalld.enable == true;
+        assert policyConfig.services.firewalld.settings.DefaultZone == "public";
+        assert policyConfig.services.firewalld.settings.FirewallBackend == "nftables";
+        assert policyConfig.services.firewalld.zones.public.forward == false;
+        assert policyConfig.services.firewalld.zones.home.forward == false;
+        assert policyConfig.services.firewalld.zones.public.masquerade == false;
+        assert policyConfig.services.firewalld.zones.home.masquerade == false;
+        assert policyConfig.services.firewalld.zones.public.interfaces == [];
+        assert policyConfig.services.firewalld.zones.home.interfaces == [];
+        assert policyConfig.services.firewalld.zones.public.sources == [];
+        assert policyConfig.services.firewalld.zones.home.sources == [];
+        assert policyConfig.services.firewalld.zones.public.protocols == [];
+        assert policyConfig.services.firewalld.zones.home.protocols == [];
+        assert policyConfig.services.firewalld.zones.public.sourcePorts == [];
+        assert policyConfig.services.firewalld.zones.home.sourcePorts == [];
+        assert policyConfig.services.firewalld.zones.public.forwardPorts == [];
+        assert policyConfig.services.firewalld.zones.home.forwardPorts == [];
+        assert policyConfig.services.firewalld.zones.public.rules == [];
+        assert policyConfig.services.firewalld.zones.home.rules == [];
+        assert trustedConnectionUuids != [];
+        assert firewallPublicServices == expectedPublicServices;
+        assert firewallHomeServices == expectedHomeServices;
+        assert firewallPublicPorts == expectedPublicPorts;
+        assert firewallHomePorts == expectedHomePorts;
+        assert policyConfig.services.adguardhome.enable == false;
+        assert policyConfig.services.unbound.enable == false;
+        assert policyConfig.services.minidlna.enable == false;
+        assert policyConfig.services.syncthing.openDefaultPorts == false;
+        assert !(builtins.hasAttr "syncthing-init" policyConfig.systemd.services);
+        assert policyConfig.programs.steam.remotePlay.openFirewall == false;
+        assert policyConfig.programs.steam.dedicatedServer.openFirewall == false;
+        assert policyConfig.programs.steam.localNetworkGameTransfers.openFirewall == false;
+          pkgs.runCommand "workstation-firewall-policy-check" {} ''
+            touch "$out"
+          '';
 
-      anki-sync-policy = assert ankiSyncHostname != "";
-      assert policyConfig.services.caddy.enable == true;
-      assert builtins.elem "PASSWORDS_HASHED=1" ankiServiceEnvironment;
-      assert builtins.elem "SYNC_HOST=127.0.0.1" ankiServiceEnvironment;
-      assert builtins.elem "SYNC_PORT=27701" ankiServiceEnvironment;
-      assert lib.all (entry: !(lib.hasPrefix "SYNC_USER" entry)) ankiServiceEnvironment;
-      assert builtins.elem "MAX_SYNC_PAYLOAD_MEGS=1000000" ankiServiceEnvironment;
-      assert ankiLoadCredential == ["anki-sync-password-hash:/var/lib/anki-sync-server-credentials/password.phc"];
-      assert lib.hasInfix "auto_https disable_redirects" ankiCaddyGlobalConfig;
-      assert !(lib.hasInfix "default_bind" ankiCaddyGlobalConfig);
-      assert lib.hasInfix "servers :443" ankiCaddyGlobalConfig;
-      assert lib.hasInfix "protocols h1 h2" ankiCaddyGlobalConfig;
-      assert lib.hasInfix "disable_http_challenge" ankiCaddyConfig;
-      assert lib.hasInfix "request_body" ankiCaddyConfig;
-      assert lib.hasInfix "max_size 1GB" ankiCaddyConfig;
-      assert lib.hasInfix "127.0.0.1:27701" ankiCaddyConfig;
-      assert lib.hasInfix "read_buffer 512k" ankiCaddyConfig;
-      assert ankiServiceConfig.NoNewPrivileges == true;
-      assert ankiServiceConfig.PrivateTmp == true;
-      assert ankiServiceConfig.PrivateDevices == true;
-      assert ankiServiceConfig.ProtectClock == true;
-      assert ankiServiceConfig.ProtectControlGroups == true;
-      assert ankiServiceConfig.ProtectKernelLogs == true;
-      assert ankiServiceConfig.ProtectKernelModules == true;
-      assert ankiServiceConfig.ProtectKernelTunables == true;
-      assert ankiServiceConfig.LockPersonality == true;
-      assert ankiServiceConfig.RestrictRealtime == true;
-      assert ankiServiceConfig.RestrictSUIDSGID == true;
-      assert toString ankiServiceConfig.CapabilityBoundingSet == "";
-      assert toString ankiServiceConfig.UMask == "0077";
-      assert toString ankiServiceConfig.TasksMax == "256";
-      assert toString ankiServiceConfig.MemoryHigh == "3G";
-      assert toString ankiServiceConfig.MemoryMax == "4G";
-      assert toString ankiServiceConfig.MemorySwapMax == "1G";
-      assert !(builtins.elem 27701 policyConfig.networking.firewall.allowedTCPPorts);
-        pkgs.runCommand "workstation-anki-sync-policy-check" {} ''
-          touch "$out"
-        '';
+      anki-sync-policy =
+        assert ankiSyncHostname != "";
+        assert policyConfig.services.caddy.enable == false;
+        assert policyConfig.services.nginx.enable == true;
+        assert builtins.elem "PASSWORDS_HASHED=1" ankiServiceEnvironment;
+        assert builtins.elem "SYNC_HOST=127.0.0.1" ankiServiceEnvironment;
+        assert builtins.elem "SYNC_PORT=27701" ankiServiceEnvironment;
+        assert lib.all (entry: !(lib.hasPrefix "SYNC_USER" entry)) ankiServiceEnvironment;
+        assert builtins.elem "MAX_SYNC_PAYLOAD_MEGS=1000000" ankiServiceEnvironment;
+        assert ankiLoadCredential == ["anki-sync-password-hash:/var/lib/anki-sync-server-credentials/password.phc"];
+        assert policyConfig.security.acme.acceptTerms;
+        assert ankiNginxHost.enableACME;
+        assert ankiNginxHost.forceSSL;
+        assert lib.hasInfix "client_max_body_size 1000000000" ankiNginxHost.extraConfig;
+        assert ankiNginxHost.locations."/".proxyPass == "http://127.0.0.1:27701";
+        assert ankiServiceConfig.NoNewPrivileges == true;
+        assert ankiServiceConfig.PrivateTmp == true;
+        assert ankiServiceConfig.PrivateDevices == true;
+        assert ankiServiceConfig.ProtectClock == true;
+        assert ankiServiceConfig.ProtectControlGroups == true;
+        assert ankiServiceConfig.ProtectKernelLogs == true;
+        assert ankiServiceConfig.ProtectKernelModules == true;
+        assert ankiServiceConfig.ProtectKernelTunables == true;
+        assert ankiServiceConfig.LockPersonality == true;
+        assert ankiServiceConfig.RestrictRealtime == true;
+        assert ankiServiceConfig.RestrictSUIDSGID == true;
+        assert toString ankiServiceConfig.CapabilityBoundingSet == "";
+        assert toString ankiServiceConfig.UMask == "0077";
+        assert toString ankiServiceConfig.TasksMax == "256";
+        assert toString ankiServiceConfig.MemoryHigh == "3G";
+        assert toString ankiServiceConfig.MemoryMax == "4G";
+        assert toString ankiServiceConfig.MemorySwapMax == "1G";
+        assert !(builtins.elem 27701 policyConfig.networking.firewall.allowedTCPPorts);
+          pkgs.runCommand "workstation-anki-sync-policy-check" {} ''
+            touch "$out"
+          '';
 
-      anki-client-ownership = assert countPackage "anki-bin" homePackages == 1;
-      assert countPackage "anki" homePackages == 0;
-      assert countPackage "anki-bin" systemPackages == 0;
-      assert countPackage "anki" systemPackages == 0;
-        pkgs.runCommand "workstation-anki-client-ownership-check" {} ''
-          touch "$out"
-        '';
+      anki-client-ownership =
+        assert countPackage "anki-bin" homePackages == 1;
+        assert countPackage "anki" homePackages == 0;
+        assert countPackage "anki-bin" systemPackages == 0;
+        assert countPackage "anki" systemPackages == 0;
+          pkgs.runCommand "workstation-anki-client-ownership-check" {} ''
+            touch "$out"
+          '';
 
-      dns-policy = assert policyConfig.services.resolved.enable == false;
-      assert policyConfig.services.adguardhome.enable == false;
-      assert policyConfig.services.unbound.enable == false;
-      assert policyConfig.networking.networkmanager.dns == "default";
-      assert policyConfig.networking.networkmanager.insertNameservers == [];
-      assert policyConfig.networking.networkmanager.appendNameservers == [];
-      assert policyConfig.networking.nameservers == [];
-      assert policyConfig.networking.resolvconf.enable == true;
-        pkgs.runCommand "workstation-dns-policy-check" {} ''
-          touch "$out"
-        '';
+      dns-policy =
+        assert policyConfig.services.resolved.enable == false;
+        assert policyConfig.services.adguardhome.enable == false;
+        assert policyConfig.services.unbound.enable == false;
+        assert policyConfig.networking.networkmanager.dns == "default";
+        assert policyConfig.networking.networkmanager.insertNameservers == [];
+        assert policyConfig.networking.networkmanager.appendNameservers == [];
+        assert policyConfig.networking.nameservers == [];
+        assert policyConfig.networking.resolvconf.enable == true;
+          pkgs.runCommand "workstation-dns-policy-check" {} ''
+            touch "$out"
+          '';
 
-      cleanup-policy = assert policyConfig.services.scx.enable == false;
-      assert policyConfig.services.minidlna.enable == false;
-      assert policyConfig.services.tlp.enable == true;
-      assert policyConfig.services.devmon.enable == true;
-      assert policyConfig.services.gvfs.enable == true;
-      assert policyConfig.services.udisks2.enable == true;
-      assert policyConfig.services.pipewire.jack.enable == false;
-      assert policyConfig.programs.fuse.userAllowOther == false;
-      assert policyConfig.programs.mtr.enable == false;
-      assert !(builtins.hasAttr "mtr-packet" policyConfig.security.wrappers);
-      assert policyConfig.programs.gamemode.enable == true;
-      assert policyConfig.programs.gamemode.enableRenice == false;
-      assert !(builtins.hasAttr "gamemoded" policyConfig.security.wrappers);
-      assert policyConfig.programs.gamescope.capSysNice == true;
-      assert policyConfig.programs.gnupg.agent.enable == true;
-      assert policyConfig.programs.gnupg.agent.enableSSHSupport == true;
-      assert policyConfig.hardware.keyboard.qmk.enable == true;
-      assert !(builtins.hasAttr "Experimental" policyConfig.hardware.bluetooth.settings.General);
-      assert !(builtins.hasAttr "KernelExperimental" policyConfig.hardware.bluetooth.settings.General);
-      assert !(builtins.hasAttr "FastConnectable" policyConfig.hardware.bluetooth.settings.General);
-      assert !(builtins.hasAttr "JustWorksRepairing" policyConfig.hardware.bluetooth.settings.General);
-      assert !(builtins.hasAttr "GATT" policyConfig.hardware.bluetooth.settings);
-      assert !(builtins.hasAttr "Policy" policyConfig.hardware.bluetooth.settings);
-      assert policyConfig.programs.thunar.enable == true;
-      assert policyConfig.services.tlp.settings.START_CHARGE_THRESH_BAT0 == 90;
-      assert policyConfig.services.tlp.settings.STOP_CHARGE_THRESH_BAT0 == 95;
-      assert !(builtins.hasAttr "START_CHARGE_THRESH_BAT1" policyConfig.services.tlp.settings);
-      assert !(builtins.hasAttr "STOP_CHARGE_THRESH_BAT1" policyConfig.services.tlp.settings);
-      assert (policyConfig.nix.settings."download-buffer-size" or null) != 200000000;
-      assert policyConfig.nix.settings.auto-optimise-store == false;
-      assert !(builtins.elem "ventoy-1.1.12" (policyConfig.nixpkgs.config.permittedInsecurePackages or []));
-      assert policyConfig.nix.optimise.automatic == true;
-      assert !(builtins.hasAttr "lactd" policyConfig.systemd.services);
-      assert !(builtins.elem "tcp_bbr" policyConfig.boot.kernelModules);
-      assert !(builtins.hasAttr "net.ipv4.tcp_congestion_control" policyConfig.boot.kernel.sysctl);
-      assert !(builtins.hasAttr "net.ipv4.tcp_rfc1337" policyConfig.boot.kernel.sysctl);
-      assert policyConfig.boot.kernel.sysctl."net.core.bpf_jit_enable" == 1;
-      assert policyConfig.boot.kernel.sysctl."net.core.bpf_jit_harden" == 2;
-      assert !(builtins.hasAttr "net.core.bpf_jit_kallsyms" policyConfig.boot.kernel.sysctl);
-        pkgs.runCommand "workstation-cleanup-policy-check" {} ''
-          touch "$out"
-        '';
+      cleanup-policy =
+        assert policyConfig.services.scx-loader.enable == false;
+        assert policyConfig.services.minidlna.enable == false;
+        assert policyConfig.services.tlp.enable == true;
+        assert policyConfig.services.devmon.enable == true;
+        assert policyConfig.services.gvfs.enable == true;
+        assert policyConfig.services.udisks2.enable == true;
+        assert policyConfig.services.pipewire.jack.enable == false;
+        assert policyConfig.programs.fuse.userAllowOther == false;
+        assert policyConfig.programs.mtr.enable == false;
+        assert !(builtins.hasAttr "mtr-packet" policyConfig.security.wrappers);
+        assert policyConfig.programs.gamemode.enable == true;
+        assert policyConfig.programs.gamemode.enableRenice == false;
+        assert !(builtins.hasAttr "gamemoded" policyConfig.security.wrappers);
+        assert policyConfig.programs.gnupg.agent.enable == true;
+        assert policyConfig.programs.gnupg.agent.enableSSHSupport == true;
+        assert policyConfig.hardware.keyboard.qmk.enable == true;
+        assert !(builtins.hasAttr "Experimental" policyConfig.hardware.bluetooth.settings.General);
+        assert !(builtins.hasAttr "KernelExperimental" policyConfig.hardware.bluetooth.settings.General);
+        assert !(builtins.hasAttr "FastConnectable" policyConfig.hardware.bluetooth.settings.General);
+        assert !(builtins.hasAttr "JustWorksRepairing" policyConfig.hardware.bluetooth.settings.General);
+        assert !(builtins.hasAttr "GATT" policyConfig.hardware.bluetooth.settings);
+        assert !(builtins.hasAttr "Policy" policyConfig.hardware.bluetooth.settings);
+        assert policyConfig.programs.thunar.enable == true;
+        assert policyConfig.services.tlp.settings.START_CHARGE_THRESH_BAT0 == 90;
+        assert policyConfig.services.tlp.settings.STOP_CHARGE_THRESH_BAT0 == 95;
+        assert !(builtins.hasAttr "START_CHARGE_THRESH_BAT1" policyConfig.services.tlp.settings);
+        assert !(builtins.hasAttr "STOP_CHARGE_THRESH_BAT1" policyConfig.services.tlp.settings);
+        assert (policyConfig.nix.settings."download-buffer-size" or null) != 200000000;
+        assert policyConfig.nix.settings.auto-optimise-store == false;
+        assert !(builtins.elem "ventoy-1.1.12" (policyConfig.nixpkgs.config.permittedInsecurePackages or []));
+        assert policyConfig.nix.optimise.automatic == true;
+        assert !(builtins.hasAttr "lactd" policyConfig.systemd.services);
+        assert !(builtins.elem "tcp_bbr" policyConfig.boot.kernelModules);
+        assert !(builtins.hasAttr "net.ipv4.tcp_congestion_control" policyConfig.boot.kernel.sysctl);
+        assert !(builtins.hasAttr "net.ipv4.tcp_rfc1337" policyConfig.boot.kernel.sysctl);
+        assert policyConfig.boot.kernel.sysctl."net.core.bpf_jit_enable" == 1;
+        assert policyConfig.boot.kernel.sysctl."net.core.bpf_jit_harden" == 2;
+        assert !(builtins.hasAttr "net.core.bpf_jit_kallsyms" policyConfig.boot.kernel.sysctl);
+          pkgs.runCommand "workstation-cleanup-policy-check" {} ''
+            touch "$out"
+          '';
     };
 
     devShells = forAllToolSystems (system: let

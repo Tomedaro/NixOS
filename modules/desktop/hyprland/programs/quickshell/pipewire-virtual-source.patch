@@ -1,0 +1,15 @@
+diff --git a/src/services/pipewire/node.cpp b/src/services/pipewire/node.cpp
+--- a/src/services/pipewire/node.cpp
++++ b/src/services/pipewire/node.cpp
+@@ -134,7 +134,10 @@ void PwNode::initProps(const spa_dict* props) {
+ 	if (const auto* mediaClass = spa_dict_lookup(props, SPA_KEY_MEDIA_CLASS)) {
+ 		if (strcmp(mediaClass, "Audio/Sink") == 0) {
+ 			this->type = PwNodeType::AudioSink;
+-		} else if (strcmp(mediaClass, "Audio/Source") == 0) {
++		} else if (
++		    strcmp(mediaClass, "Audio/Source") == 0
++		    || strcmp(mediaClass, "Audio/Source/Virtual") == 0
++		) {
+ 			this->type = PwNodeType::AudioSource;
+ 		} else if (strcmp(mediaClass, "Audio/Duplex") == 0) {
+ 			this->type = PwNodeType::AudioDuplex;

@@ -18,9 +18,7 @@ hl.env("WLR_RENDERER_ALLOW_SOFTWARE", "1")
 hl.env("NIXPKGS_ALLOW_UNFREE", "1")
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd(wallpaper)
 	hl.exec_cmd(bar)
-	hl.exec_cmd("swaync")
 	hl.exec_cmd("nm-applet --indicator")
 
 	-- Optional: clear cliphist on login.
@@ -45,9 +43,6 @@ end)
 
 hl.config({
 	input = {
-		kb_layout = "us, us, ua",
-		kb_variant = "colemak_dh, , ",
-		kb_options = "caps:backspace",
 		repeat_delay = 275,
 		repeat_rate = 35,
 		numlock_by_default = true,
@@ -66,19 +61,6 @@ hl.config({
 		force_no_accel = true,
 	},
 	general = {
-		gaps_in = 4,
-		gaps_out = 9,
-		border_size = 2,
-		col = {
-			active_border = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle = 45,
-			},
-			inactive_border = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle = 45,
-			},
-		},
 		resize_on_border = true,
 		layout = "dwindle", -- dwindle, master, scrolling, monocle
 		-- allow_tearing = true, -- Allow tearing for games (use immediate window rules for specific games or all titles)
@@ -87,37 +69,7 @@ hl.config({
 		shadow = {
 			enabled = false,
 		},
-		rounding = 10,
 		dim_special = 0.3,
-		blur = {
-			enabled = true,
-			special = true,
-			size = 6, -- 6
-			passes = 2, -- 3
-			new_optimizations = true,
-			ignore_opacity = true,
-			xray = false,
-		},
-	},
-	group = {
-		col = {
-			border_active = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle = 45,
-			},
-			border_inactive = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle = 45,
-			},
-			border_locked_active = {
-				colors = { "rgba(ca9ee6ff)", "rgba(f2d5cfff)" },
-				angle = 45,
-			},
-			border_locked_inactive = {
-				colors = { "rgba(b4befecc)", "rgba(6c7086cc)" },
-				angle = 45,
-			},
-		},
 	},
 	render = {
 		direct_scanout = 0, -- 0 = off, 1 = on, 2 = auto (on with content type ‘game’)
@@ -157,17 +109,3 @@ hl.gesture({
 	action = "workspace",
 })
 
--- Per-device keyboard overrides
-hl.device({
-	name = "at-translated-set-2-keyboard",
-	kb_layout = "us, us, ua",
-	kb_variant = "colemak_dh, , ",
-	kb_options = "caps:backspace",
-})
-
-hl.device({
-	name = "urchin-keyboard",
-	kb_layout = "us, us, ua",
-	kb_variant = "colemak_dh_ortho, , ",
-	kb_options = "caps:backspace",
-})

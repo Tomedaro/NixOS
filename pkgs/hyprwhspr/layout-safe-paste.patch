@@ -1,0 +1,15 @@
+--- a/lib/src/text_injector.py
++++ b/lib/src/text_injector.py
+@@ -2116,12 +2116,6 @@
+                     return False
+             elif self._is_x11_session() and getattr(self, 'xdotool_available', False):
+                 pasted = self._send_paste_keys_xdotool(paste_chord)
+-            elif self._is_hyprland_session():
+-                pasted = self._send_shortcut_hyprland(paste_chord)
+-                if not pasted and self.wtype_available and not (stream and stream.cancelled.is_set()):
+-                    pasted = self._send_paste_keys_wtype(paste_chord)
+-                    if pasted:
+-                        self._clear_stuck_modifiers()
+             elif self.wtype_available:
+                 pasted = self._send_paste_keys_wtype(paste_chord)
+                 if pasted:

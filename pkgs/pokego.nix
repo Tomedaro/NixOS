@@ -3,22 +3,23 @@
   fetchFromGitHub,
   buildGoModule,
 }:
-buildGoModule {
+buildGoModule rec {
   pname = "pokego";
-  version = "devel";
+  version = "0.6.0";
   src = fetchFromGitHub {
     owner = "rubiin";
     repo = "pokego";
-    rev = "v0.3.0";
-    hash = "sha256-cFpEi8wBdCzAl9dputoCwy8LeGyK3UF2vyylft7/1wY=";
+    rev = "v${version}";
+    hash = "sha256-0zlOyEsgdFmWzQg8/O9VYkM5kZM3c63DHH9rqhLhG70=";
   };
 
-  vendorHash = "sha256-7SoKHH+tDJKhUQDoVwAzVZXoPuKNJEHDEyQ77BPEDQ0=";
+  vendorHash = "sha256-7K17JaXFsjf163g5PXCb5ng2gYdotnZ2IDKk8KFjNj0=";
   env.CGO_ENABLED = 0;
   flags = ["-trimpath"];
   ldflags = [
     "-s"
     "-w"
+    "-X main.version=${version}"
     "-extldflags -static"
   ];
 
