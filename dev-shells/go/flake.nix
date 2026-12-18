@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1"; # unstable Nixpkgs
 
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     goVersion = 24; # Change this to update the whole stack
 
     supportedSystems = [
@@ -23,7 +23,7 @@
           }
       );
   in {
-    overlays.default = final: prev: {
+    overlays.default = final: _prev: {
       go = final."go_1_${toString goVersion}";
     };
 

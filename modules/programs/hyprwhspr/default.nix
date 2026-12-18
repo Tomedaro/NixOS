@@ -30,7 +30,7 @@ in {
       description = "Start hyprwhspr with the graphical session.";
     };
     settings = lib.mkOption {
-      type = json.type;
+      inherit (json) type;
       default = {};
       description = "Settings written to hyprwhspr's JSON configuration.";
     };

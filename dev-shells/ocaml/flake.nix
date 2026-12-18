@@ -3,7 +3,7 @@
 
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1"; # unstable Nixpkgs
 
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     supportedSystems = [
       "x86_64-linux"
       "aarch64-linux"

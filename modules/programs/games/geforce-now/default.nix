@@ -61,7 +61,7 @@ in {
 
     services.flatpak.packages = [
       {
-        appId = appId;
+        inherit appId;
         origin = appOrigin;
       }
     ];

@@ -24,7 +24,7 @@
           };
         });
   in {
-    overlays.default = final: prev: {
+    overlays.default = final: _prev: {
       rustToolchain = final.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
     };
 

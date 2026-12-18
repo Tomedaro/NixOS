@@ -1,4 +1,4 @@
-{...}: {
+_: {
   _class = "homeManager";
 
   config = {

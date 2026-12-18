@@ -5,7 +5,7 @@
   ...
 }: let
   policy = osConfig.workstation.keyboard;
-  profiles = policy.profiles;
+  inherit (policy) profiles;
   ids = map (p: p.id) profiles;
   keyboard = pkgs.callPackage ./scripts/keyboard.nix {
     hyprlandPackage = osConfig.programs.hyprland.package;

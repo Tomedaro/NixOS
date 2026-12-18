@@ -1,4 +1,4 @@
-{...}: {
+_: {
   # Existing NetworkManager profiles remain externally managed. This UUID is
   # specific to Singularity and is assigned to the firewalld home zone at
   # runtime without persisting a zone change into the connection profile.

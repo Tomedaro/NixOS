@@ -9,7 +9,7 @@
     };
   };
 
-  outputs = {self, ...} @ inputs: let
+  outputs = inputs: let
     supportedSystems = [
       "x86_64-linux"
       "aarch64-linux"
@@ -29,7 +29,7 @@
           }
       );
   in {
-    overlays.default = final: prev: {
+    overlays.default = _final: prev: {
       rustToolchain = with inputs.fenix.packages.${prev.stdenv.hostPlatform.system};
         combine (
           with stable; [
