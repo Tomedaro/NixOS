@@ -15,7 +15,7 @@ Usage:
   nixos-assist bundle-run BUNDLE_DIR
   nixos-assist postboot [BUNDLE_DIR]
 
-The bundle format is documented in README.md. bundle-run is intentionally
+The bundle format is documented in docs/nixos-assist.md. bundle-run is intentionally
 non-persistent: it may test-activate an exact built closure, but never makes it
 the boot default and never commits source changes.
 USAGE

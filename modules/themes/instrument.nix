@@ -1,4 +1,4 @@
-# Shared Instrument desktop values. See docs/desktop-shell/DECISIONS.md for alternatives.
+# Shared Instrument desktop values. See docs/desktop.md for decisions.
 {
   name = "Instrument";
   palette = {

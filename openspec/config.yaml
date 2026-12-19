@@ -1,30 +1,9 @@
 strict_tdd: false
 context: |
-  This repository is a polyglot NixOS/Home Manager flake for host "Singularity".
-
-  Primary integration layer:
-  - Nix flake / NixOS system configuration (nixosConfigurations.Singularity)
-  - Home Manager configuration
-  - Nix modules under modules/
-  - Host configuration under hosts/
-
-  Important implementation languages:
-  - Lua for Hyprland window manager configuration under
-    modules/desktop/hyprland/lua/
-  - Shell and Python for helper scripts
-
-  This is not a single-language project. Nix remains the system integration
-  boundary, but Python and Lua changes are first-class and should be validated
-  with targeted language checks when relevant.
-
-  Safe validation policy:
-  - Do not run nixos-rebuild switch from SDD.
-  - Do not run nixos-rebuild test automatically.
-  - Use non-destructive build/eval/source checks during apply/verify.
-  - For Python changes, run the relevant smoke tests or language checks if
-    configured.
-  - For Lua/Hyprland changes, run Lua checks if configured.
-  - Run live activation tests only after explicit user approval.
+  NixOS/Home Manager flake for host "Singularity". AGENTS.md at the repository
+  root has the layout, commands, rules and an index of topic docs; read it
+  first. Never activate a system (nixos-rebuild switch/test, rebuild) without
+  explicit user approval; apply and verify use build and evaluation checks only.
 
 rules:
   proposal:

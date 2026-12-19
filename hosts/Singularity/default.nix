@@ -18,7 +18,7 @@ in {
     ./host-packages.nix
     # Zen's package and native-messaging integration are system-owned. Its
     # profile module is deliberately not composed while mutable profile
-    # adoption is deferred; see docs/browser-ownership.md.
+    # adoption is deferred; see docs/browser.md.
     ../../modules/programs/browser/zen-beta/system.nix
 
     # Baseline modules
@@ -108,7 +108,7 @@ in {
   };
 
   # Compatibility baseline belongs to this concrete NixOS installation.
-  # Keep the migrated value stable; see docs/state-version-26.05.md.
+  # Keep the migrated value stable; see docs/operations.md#state-version.
   system.stateVersion = "26.05";
 
   programs.kdeconnect = {

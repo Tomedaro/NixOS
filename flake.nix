@@ -37,8 +37,12 @@
 
     # Editors
     nixvim = {
-      url = "github:semi710/nvix/1a4b85289354d5e38dff1e9e1fc4f5c2c1bbd495";
+      url = "github:semi710/nvix/e38e8737b2d98abf12465973ddfffc3daa4f48ae";
       inputs.nixpkgs.follows = "nixpkgs";
+      # nvix's nixvim must evaluate with the same nixpkgs release as `pkgs`.
+      inputs.nixvim.inputs.nixpkgs.follows = "nixpkgs";
+      # Image previews stay off; see pkgs/no-vellum/flake.nix.
+      inputs.vellum.url = "path:./pkgs/no-vellum";
     };
 
     # Browser
