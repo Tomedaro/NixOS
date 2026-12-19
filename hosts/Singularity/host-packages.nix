@@ -5,7 +5,7 @@
 }: {
   environment.systemPackages =
     (with pkgs; [
-      # Remaining host-side tools and integrations; see home-manager-ownership.md.
+      # Remaining host-side tools and integrations; see docs/architecture.md.
       easyeffects
       captive-browser
       bleachbit
