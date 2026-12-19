@@ -40,6 +40,21 @@
       "dev-shells/default.nix must register exactly the template directories";
         pkgs.emptyFile;
 
+      # Agents navigate the docs by links: every relative link and anchor must
+      # resolve, and every topic doc must be listed in AGENTS.md "Read when".
+      docs = sourceCheck "docs-check" [pkgs.lychee] ''
+        # lychee builds its HTTP client even with --offline.
+        export HOME="$TMPDIR" SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
+        lychee --offline --include-fragments --no-progress README.md AGENTS.md docs
+        for doc in docs/*.md; do
+          [ "$doc" = docs/README.md ] && continue
+          grep -qF "]($doc)" AGENTS.md || {
+            echo "$doc is missing from the AGENTS.md \"Read when\" table" >&2
+            exit 1
+          }
+        done
+      '';
+
       # CI must stay pinned, unprivileged and secret-free.
       github-actions = sourceCheck "github-actions-check" [pkgs.actionlint pkgs.ripgrep pkgs.shellcheck] ''
         workflow=.github/workflows/nixos-validation.yml
